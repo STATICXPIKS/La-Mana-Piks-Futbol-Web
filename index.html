@@ -140,7 +140,7 @@
           MODELOS CUANTITATIVOS <span class="text-emerald-500">IA</span>
         </h1>
         <p class="text-slate-500 text-sm sm:text-base mt-2">
-          Simulaciones Monte Carlo (25,000 iteraciones), Dixon-Coles, Elo Dinámico, xG y auditoría oficial por jornada.
+          Simulaciones Monte Carlo (25,000 iteraciones), Dixon-Coles, Elo Dinámico, fatiga empírica y auditoría oficial por jornada.
         </p>
       </div>
 
@@ -154,7 +154,7 @@
               </span>
             </div>
             <h2 class="text-center text-xl font-black text-slate-900 mt-3">PREMIER-IA</h2>
-            <p class="text-center text-xs text-slate-400 mt-0.5">Dixon-Coles, xG, Elo y Auditoría</p>
+            <p class="text-center text-xs text-slate-400 mt-0.5">Dixon-Coles, xG, Elo y Fatiga UEFA</p>
 
             <div class="my-6 flex flex-col items-center justify-center">
               <div class="w-24 h-24 rounded-2xl bg-emerald-50 border border-emerald-500/30 flex items-center justify-center p-3">
@@ -413,14 +413,14 @@
               AUDITORÍA OFICIAL POR JORNADA · CALIFICACIÓN AUTOMÁTICA EN VIVO
             </div>
             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-[#0d1f15] text-neon border border-[#00FF7F]/40">
-              RETENCIÓN 48H POR JORNADA AUDITADA
+              RETENCIÓN 72H POR JORNADA AUDITADA
             </span>
           </div>
           <div id="auditoriaResumenHeader" class="text-sm font-bold text-white mt-2">
             Sincronizando pronósticos registrados...
           </div>
           <p class="text-xs text-slate-400 mt-1">
-            Los partidos se agrupan automáticamente por jornada de la Premier League. Al finalizar cada encuentro, el sistema lo califica con <strong class="text-neon">✓</strong> o <strong class="text-rose-400">✗</strong>, calcula el resumen de aciertos de esa jornada y la conserva visible 48 horas antes de dar paso a la siguiente fecha.
+            Los partidos se agrupan automáticamente por jornada de la Premier League (10 juegos por jornada). Al finalizar cada encuentro, el sistema lo califica con <strong class="text-neon">✓</strong> o <strong class="text-rose-400">✗</strong>, calcula el resumen de aciertos de esa jornada y la conserva visible 72 horas antes de dar paso a la siguiente fecha.
           </p>
         </div>
 
@@ -745,6 +745,7 @@
       const tabla = extra.presion_tabla_y_clasificacion || {};
       const mc = dep.simulacion_monte_carlo;
       const golesPct = mc.mercados_goles_pct || {};
+      const desg = dep.desgaste_y_doble_competencia || {};
 
       const evalData = evaluarTodosLosMercados(locMeta, visMeta, dep, userOdds);
 
@@ -785,6 +786,8 @@
 
       const bajasL = (extra.bajas_y_lesiones_reportadas?.local || []).join(", ") || "Sin bajas confirmadas de impacto";
       const bajasV = (extra.bajas_y_lesiones_reportadas?.visitante || []).join(", ") || "Sin bajas confirmadas de impacto";
+      const etiqFatL = desg.local?.etiqueta || "7d (Premier League)";
+      const etiqFatV = desg.visitante?.etiqueta || "7d (Premier League)";
 
       return `
         <div class="card-dark rounded-3xl p-6 space-y-6 text-slate-100">
@@ -813,7 +816,10 @@
           <div class="bg-[#050907] border border-[#1a2921] rounded-2xl p-4 text-xs space-y-1.5">
             <div>✅ <span class="text-slate-300">Bajas ${locMeta.nombre}:</span> <strong class="text-white">${bajasL}</strong></div>
             <div>⚠️ <span class="text-slate-300">Bajas ${visMeta.nombre}:</span> <strong class="text-white">${bajasV}</strong></div>
-            <div class="pt-1 text-emerald-300">
+            <div class="text-amber-300">
+              ⏱️ <span class="text-slate-300">Descanso real y Copas/UEFA:</span> <strong>${locMeta.abbr} ${etiqFatL}</strong> • <strong>${visMeta.abbr} ${etiqFatV}</strong>
+            </div>
+            <div class="pt-0.5 text-emerald-300">
               📊 Tabla: <strong>${locMeta.abbr} #${tabla.local?.posicion_actual || "-"}</strong> (${tabla.local?.contexto_clasificacion || "-"}) • <strong>${visMeta.abbr} #${tabla.visitante?.posicion_actual || "-"}</strong> (${tabla.visitante?.contexto_clasificacion || "-"})
             </div>
           </div>
@@ -884,11 +890,12 @@
       const elo = dep.fuerzas_y_elo_dinamico;
       const mc = dep.simulacion_monte_carlo;
       const tact = dep.estilos_de_juego_y_neutralizacion;
+      const desg = dep.desgaste_y_doble_competencia || {};
 
       const pasos = [
         `▸ Sincronizando temporadas 2025-26 + 2026-27 Premier League`,
         `▸ Fuerzas Ataque/Defensa · ${locMeta.abbr} (${elo.fuerza_ataque_local}/${elo.fuerza_defensa_local}) · ${visMeta.abbr} (${elo.fuerza_ataque_visitante}/${elo.fuerza_defensa_visitante})`,
-        `▸ Leyendo noticias, lesiones y tabla de posiciones en vivo`,
+        `▸ Evaluando descanso real y Copas/UEFA · ${locMeta.abbr} ${desg.local?.etiqueta || "7d"} vs ${visMeta.abbr} ${desg.visitante?.etiqueta || "7d"}`,
         `▸ Elo Dinámico · ${elo.elo_local} vs ${elo.elo_visitante} (Dif: ${elo.diferencial_elo})`,
         `▸ Dixon-Coles + Poisson xG · Proy ${elo.xg_proyectado_local}–${elo.xg_proyectado_visitante} goles`,
         `▸ Ejecutando 25,000 simulaciones Monte Carlo → ${locMeta.abbr} ${mc.probabilidades_1X2_pct.local_1}% | X ${mc.probabilidades_1X2_pct.empate_X}% | ${visMeta.abbr} ${mc.probabilidades_1X2_pct.visita_2}%`,
@@ -1094,7 +1101,7 @@
         return `
           <div onclick="abrirModalDetalle(${globalIdx})" class="py-3 flex items-center justify-between cursor-pointer hover:bg-[#101c15] px-2 rounded-lg transition">
             <div>
-              <div class="text-sm font-extrabold text-white">${loc.abbr} vs ${vis.abbr} <span class="text-[10px] text-neon ml-1">J${m.partido_info.jornada_num || ""}</span></div>
+              <div class="text-sm font-extrabold text-white">${loc.abbr} vs ${vis.abbr} <span class="text-[10px] text-neon ml-1">${m.partido_info.jornada_num ? 'J' + m.partido_info.jornada_num : ''}</span></div>
               <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${pick.desc}</div>
             </div>
             <div class="text-right">
@@ -1114,6 +1121,7 @@
       const elo = dep.fuerzas_y_elo_dinamico;
       const probs = dep.simulacion_monte_carlo.probabilidades_1X2_pct;
       const goles = dep.simulacion_monte_carlo.mercados_goles_pct;
+      const desg = dep.desgaste_y_doble_competencia || {};
       const loc = getTeamMeta(info.local_modelo || info.local);
       const vis = getTeamMeta(info.visitante_modelo || info.visitante);
       const bestPick = obtenerMejorPickDeportivo(dep, loc.abbr, vis.abbr);
@@ -1122,6 +1130,9 @@
       const hora = fRaw
         ? parseFechaSegura(fRaw).toLocaleTimeString("es-MX", { timeZone: "America/Mexico_City", hour: "2-digit", minute: "2-digit" })
         : "Hoy";
+
+      const dLoc = desg.local?.dias_descanso_efectivos || "-";
+      const dVis = desg.visitante?.dias_descanso_efectivos || "-";
 
       return `
         <div class="card-dark rounded-2xl p-5 flex flex-col justify-between transition">
@@ -1136,7 +1147,7 @@
               </div>
 
               <div class="flex flex-col items-center">
-                <span class="text-[9px] font-black uppercase tracking-widest text-neon mb-1">J${info.jornada_num || ""}</span>
+                <span class="text-[9px] font-black uppercase tracking-widest text-neon mb-1">${info.jornada_num ? 'J' + info.jornada_num : ''}</span>
                 <div class="w-3 h-3 rounded-full bg-[#00FF7F]/25 border border-[#00FF7F] neon-glow"></div>
               </div>
 
@@ -1150,7 +1161,7 @@
             </div>
 
             <div class="flex items-center justify-between text-xs text-slate-400 mt-4">
-              <span>${hora} CDMX</span>
+              <span>${hora} CDMX · Desc: <strong class="text-slate-200">${dLoc}d vs ${dVis}d</strong></span>
               <span>Proy xG <strong class="text-slate-200">${elo.xg_proyectado_local}–${elo.xg_proyectado_visitante}</strong></span>
             </div>
 
@@ -1175,6 +1186,53 @@
       `;
     }
 
+    function construirJornadasDesdePartidos(partidosList) {
+      const sorted = [...partidosList].sort((a, b) => String(a.fecha_utc).localeCompare(String(b.fecha_utc)));
+      const map = {};
+      sorted.forEach(p => {
+        let jNum = Number(p.jornada_num);
+        if (!jNum || isNaN(jNum)) {
+          if (p.estado === "FINALIZADO") {
+            jNum = 12;
+          } else {
+            const pendIdx = sorted.filter(x => x.estado !== "FINALIZADO").indexOf(p);
+            jNum = 13 + Math.floor(Math.max(0, pendIdx) / 10);
+          }
+        }
+        if (!map[jNum]) map[jNum] = [];
+        map[jNum].push(p);
+      });
+
+      return Object.keys(map).map(Number).sort((a, b) => a - b).map(jNum => {
+        const itemsJ = map[jNum];
+        const finJ = itemsJ.filter(x => x.estado === "FINALIZADO");
+        const pendJ = itemsJ.filter(x => x.estado !== "FINALIZADO");
+        const acPick = finJ.filter(x => x.acerto_pick).length;
+        const acMl = finJ.filter(x => x.acerto_1x2).length;
+        const efec = finJ.length > 0 ? Number(((acPick / finJ.length) * 100).toFixed(1)) : 0;
+
+        let estadoJ = "PRÓXIMA (PENDIENTE)";
+        if (finJ.length === itemsJ.length && itemsJ.length > 0) {
+          estadoJ = "AUDITADA (FINALIZADA)";
+        } else if (finJ.length > 0) {
+          estadoJ = "EN CURSO";
+        }
+
+        return {
+          jornada_num: jNum,
+          titulo: `Jornada ${jNum}`,
+          estado_jornada: estadoJ,
+          total_partidos: itemsJ.length,
+          total_finalizados: finJ.length,
+          total_pendientes: pendJ.length,
+          aciertos_pick: acPick,
+          aciertos_ml: acMl,
+          efectividad_pct: efec,
+          partidos: itemsJ
+        };
+      });
+    }
+
     function renderizarAuditoria() {
       const headerDiv = document.getElementById("auditoriaResumenHeader");
       const jornadasDiv = document.getElementById("auditoriaJornadasContainer");
@@ -1197,7 +1255,10 @@
         `;
       }
 
-      const jornadas = auditoriaCache.jornadas || [];
+      const jornadas = (Array.isArray(auditoriaCache.jornadas) && auditoriaCache.jornadas.length > 0)
+        ? auditoriaCache.jornadas
+        : construirJornadasDesdePartidos(auditoriaCache.partidos || []);
+
       if (jornadas.length === 0) {
         jornadasDiv.innerHTML = `<div class="text-xs text-slate-400">Aún no hay jornadas registradas en auditoría.</div>`;
         return;
