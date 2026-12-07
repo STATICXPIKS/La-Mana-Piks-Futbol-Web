@@ -410,21 +410,26 @@
         <div class="card-dark rounded-2xl p-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-extrabold uppercase tracking-widest text-neon">
-              AUDITORÍA OFICIAL POR JORNADA · CALIFICACIÓN AUTOMÁTICA EN VIVO
+              AUDITORÍA OFICIAL POR JORNADA · PICKS PRE-JUEGO INMUTABLES
             </div>
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-[#0d1f15] text-neon border border-[#00FF7F]/40">
-              RETENCIÓN 72H POR JORNADA AUDITADA
-            </span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="alternarTodasJornadas(true)" class="px-2.5 py-1 rounded-lg bg-[#0d1f15] hover:bg-[#143021] text-[10px] font-extrabold uppercase text-neon border border-[#00FF7F]/40 transition">
+                Expandir todas
+              </button>
+              <button type="button" onclick="alternarTodasJornadas(false)" class="px-2.5 py-1 rounded-lg bg-[#0b120e] hover:bg-[#132019] text-[10px] font-bold uppercase text-slate-300 border border-[#1f3328] transition">
+                Ocultar todas
+              </button>
+            </div>
           </div>
           <div id="auditoriaResumenHeader" class="text-sm font-bold text-white mt-2">
             Sincronizando pronósticos registrados...
           </div>
           <p class="text-xs text-slate-400 mt-1">
-            Los partidos se agrupan automáticamente por jornada de la Premier League (10 juegos por jornada). Al finalizar cada encuentro, el sistema lo califica con <strong class="text-neon">✓</strong> o <strong class="text-rose-400">✗</strong>, calcula el resumen de aciertos de esa jornada y la conserva visible 72 horas antes de dar paso a la siguiente fecha.
+            Cada pick queda congelado antes del inicio del partido y nunca se modifica tras el resultado. Haz clic en el encabezado de cualquier jornada para desplegar u ocultar sus partidos y marcadores reales (<strong class="text-neon">✓</strong> / <strong class="text-rose-400">✗</strong>).
           </p>
         </div>
 
-        <div id="auditoriaJornadasContainer" class="space-y-8"></div>
+        <div id="auditoriaJornadasContainer" class="space-y-4"></div>
       </div>
 
       <!-- ==================== PESTAÑA 4: NOTICIAS ==================== -->
@@ -609,6 +614,7 @@
     let fechasOrdenadas = [];
     let fechaSeleccionada = "";
     let auditoriaCache = { modelo_iniciado: "2026-11-25", total_registrados: 0, total_finalizados: 0, aciertos_pick: 0, aciertos_ml: 0, jornadas: [], partidos: [] };
+    let jornadasAbiertasState = {};
     let animTimeout = null;
     let pendingRenderCallback = null;
 
@@ -1186,51 +1192,17 @@
       `;
     }
 
-    function construirJornadasDesdePartidos(partidosList) {
-      const sorted = [...partidosList].sort((a, b) => String(a.fecha_utc).localeCompare(String(b.fecha_utc)));
-      const map = {};
-      sorted.forEach(p => {
-        let jNum = Number(p.jornada_num);
-        if (!jNum || isNaN(jNum)) {
-          if (p.estado === "FINALIZADO") {
-            jNum = 12;
-          } else {
-            const pendIdx = sorted.filter(x => x.estado !== "FINALIZADO").indexOf(p);
-            jNum = 13 + Math.floor(Math.max(0, pendIdx) / 10);
-          }
-        }
-        if (!map[jNum]) map[jNum] = [];
-        map[jNum].push(p);
+    function toggleJornadaAcordeon(jNum) {
+      jornadasAbiertasState[jNum] = !jornadasAbiertasState[jNum];
+      renderizarAuditoria();
+    }
+
+    function alternarTodasJornadas(abrir) {
+      const jornadas = auditoriaCache.jornadas || [];
+      jornadas.forEach(j => {
+        jornadasAbiertasState[j.jornada_num] = abrir;
       });
-
-      return Object.keys(map).map(Number).sort((a, b) => a - b).map(jNum => {
-        const itemsJ = map[jNum];
-        const finJ = itemsJ.filter(x => x.estado === "FINALIZADO");
-        const pendJ = itemsJ.filter(x => x.estado !== "FINALIZADO");
-        const acPick = finJ.filter(x => x.acerto_pick).length;
-        const acMl = finJ.filter(x => x.acerto_1x2).length;
-        const efec = finJ.length > 0 ? Number(((acPick / finJ.length) * 100).toFixed(1)) : 0;
-
-        let estadoJ = "PRÓXIMA (PENDIENTE)";
-        if (finJ.length === itemsJ.length && itemsJ.length > 0) {
-          estadoJ = "AUDITADA (FINALIZADA)";
-        } else if (finJ.length > 0) {
-          estadoJ = "EN CURSO";
-        }
-
-        return {
-          jornada_num: jNum,
-          titulo: `Jornada ${jNum}`,
-          estado_jornada: estadoJ,
-          total_partidos: itemsJ.length,
-          total_finalizados: finJ.length,
-          total_pendientes: pendJ.length,
-          aciertos_pick: acPick,
-          aciertos_ml: acMl,
-          efectividad_pct: efec,
-          partidos: itemsJ
-        };
-      });
+      renderizarAuditoria();
     }
 
     function renderizarAuditoria() {
@@ -1242,29 +1214,34 @@
 
       if (fin === 0) {
         headerDiv.innerHTML = `
-          Balance global activo: <span class="text-neon font-black">0/0</span>
+          Balance global acumulado: <span class="text-neon font-black">0/0</span>
           <span class="text-slate-400 text-xs font-normal ml-2">(${reg} pronósticos congelados pre-juego esperando resultado final)</span>
         `;
       } else {
         const efecGlobal = ((auditoriaCache.aciertos_pick / fin) * 100).toFixed(1);
         headerDiv.innerHTML = `
-          Balance global activo: <span class="text-neon font-black">${auditoriaCache.aciertos_pick}/${fin} aciertos (${efecGlobal}%) ✓</span>
+          Balance global acumulado: <span class="text-neon font-black">${auditoriaCache.aciertos_pick}/${fin} aciertos (${efecGlobal}%) ✓</span>
           <span class="text-slate-500 mx-2">·</span>
           Ganador directo 1X2: <span class="text-emerald-400 font-black">${auditoriaCache.aciertos_ml}/${fin} ✓</span>
           <span class="text-slate-400 text-xs font-normal ml-2">(${reg - fin} pendientes)</span>
         `;
       }
 
-      const jornadas = (Array.isArray(auditoriaCache.jornadas) && auditoriaCache.jornadas.length > 0)
-        ? auditoriaCache.jornadas
-        : construirJornadasDesdePartidos(auditoriaCache.partidos || []);
-
+      const jornadas = auditoriaCache.jornadas || [];
       if (jornadas.length === 0) {
         jornadasDiv.innerHTML = `<div class="text-xs text-slate-400">Aún no hay jornadas registradas en auditoría.</div>`;
         return;
       }
 
+      // Inicializar estado desplegable: abiertas por defecto las 2 primeras jornadas
+      jornadas.forEach((j, idx) => {
+        if (typeof jornadasAbiertasState[j.jornada_num] === "undefined") {
+          jornadasAbiertasState[j.jornada_num] = idx < 2;
+        }
+      });
+
       jornadasDiv.innerHTML = jornadas.map(j => {
+        const isOpen = !!jornadasAbiertasState[j.jornada_num];
         const isAuditada = j.total_finalizados > 0;
         const badgeColor = j.estado_jornada.includes("AUDITADA")
           ? "bg-neon text-slate-950 font-black"
@@ -1273,76 +1250,85 @@
         const resumenJHtml = isAuditada
           ? `<span class="text-sm font-black text-neon">✓ ${j.aciertos_pick}/${j.total_finalizados} acertados (${j.efectividad_pct}%)</span>
              ${j.total_pendientes > 0 ? `<span class="text-xs text-slate-400 ml-2">· ${j.total_pendientes} pendientes</span>` : ""}`
-          : `<span class="text-xs font-bold text-amber-300">⏳ ${j.total_partidos} pronósticos listos · esperando inicio de partidos</span>`;
+          : `<span class="text-xs font-bold text-amber-300">⏳ ${j.total_partidos} pronósticos congelados · esperando inicio</span>`;
 
-        const cardsHtml = (j.partidos || []).map(p => {
-          const loc = getTeamMeta(p.local);
-          const vis = getTeamMeta(p.visitante);
-          const fechaEtiqueta = formatearEtiquetaFecha(p.fecha_utc);
-          const esFinal = p.estado === "FINALIZADO";
+        const cardsHtml = isOpen
+          ? `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 pt-2">
+              ${(j.partidos || []).map(p => {
+                const loc = getTeamMeta(p.local);
+                const vis = getTeamMeta(p.visitante);
+                const fechaEtiqueta = formatearEtiquetaFecha(p.fecha_utc);
+                const esFinal = p.estado === "FINALIZADO";
 
-          let estadoRightHtml = `<span class="text-xs font-extrabold text-amber-300">⏳ PENDIENTE</span>`;
-          if (esFinal) {
-            estadoRightHtml = p.acerto_pick
-              ? `<span class="text-sm font-black text-neon">✓ ACERTADO (${p.marcador_real})</span>`
-              : `<span class="text-sm font-black text-rose-400">✗ FALLADO (${p.marcador_real})</span>`;
-          }
+                let estadoRightHtml = `<span class="text-xs font-extrabold text-amber-300">⏳ PENDIENTE</span>`;
+                if (esFinal) {
+                  estadoRightHtml = p.acerto_pick
+                    ? `<span class="text-sm font-black text-neon">✓ ACERTADO (${p.marcador_real})</span>`
+                    : `<span class="text-sm font-black text-rose-400">✗ FALLADO (${p.marcador_real})</span>`;
+                }
 
-          return `
-            <div class="card-dark rounded-2xl p-5 flex flex-col justify-between ${esFinal ? (p.acerto_pick ? 'border-emerald-500/45' : 'border-rose-500/35') : ''}">
-              <div>
-                <div class="flex items-center justify-between">
-                  <div class="flex items-center gap-2.5">
-                    <img src="${loc.logo}" class="w-8 h-8 object-contain" />
+                return `
+                  <div class="card-dark rounded-2xl p-5 flex flex-col justify-between ${esFinal ? (p.acerto_pick ? 'border-emerald-500/45' : 'border-rose-500/35') : ''}">
                     <div>
-                      <div class="text-lg font-black text-white leading-none">${loc.abbr}</div>
-                      <div class="text-[10px] font-bold text-slate-500 uppercase mt-1">LOCAL</div>
+                      <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                          <img src="${loc.logo}" class="w-8 h-8 object-contain" />
+                          <div>
+                            <div class="text-lg font-black text-white leading-none">${loc.abbr}</div>
+                            <div class="text-[10px] font-bold text-slate-500 uppercase mt-1">LOCAL</div>
+                          </div>
+                        </div>
+
+                        <div class="w-3 h-3 rounded-full bg-[#00FF7F]/25 border border-[#00FF7F] neon-glow"></div>
+
+                        <div class="flex items-center gap-2.5 text-right">
+                          <div>
+                            <div class="text-lg font-black text-white leading-none">${vis.abbr}</div>
+                            <div class="text-[10px] font-bold text-slate-500 uppercase mt-1">VISITA</div>
+                          </div>
+                          <img src="${vis.logo}" class="w-8 h-8 object-contain" />
+                        </div>
+                      </div>
+
+                      <div class="flex items-center justify-between text-xs text-slate-400 mt-4">
+                        <span>${fechaEtiqueta}</span>
+                        <span>Proy xG ${p.xg_local}–${p.xg_visita}</span>
+                      </div>
+
+                      <div class="mt-3 bg-[#091a12] border border-[#00FF7F]/35 rounded-xl p-3.5">
+                        <div class="flex items-center justify-between">
+                          <span class="text-[10px] font-extrabold uppercase tracking-wider text-neon">PICK CONGELADO (${p.prob_pick}%)</span>
+                          <span class="text-[10px] text-slate-400">${esFinal ? "FINAL" : "PRE-JUEGO"}</span>
+                        </div>
+                        <div class="flex items-center justify-between mt-1.5 gap-2">
+                          <span class="text-sm font-extrabold text-white">${p.pick_label}</span>
+                          ${estadoRightHtml}
+                        </div>
+                      </div>
                     </div>
                   </div>
-
-                  <div class="w-3 h-3 rounded-full bg-[#00FF7F]/25 border border-[#00FF7F] neon-glow"></div>
-
-                  <div class="flex items-center gap-2.5 text-right">
-                    <div>
-                      <div class="text-lg font-black text-white leading-none">${vis.abbr}</div>
-                      <div class="text-[10px] font-bold text-slate-500 uppercase mt-1">VISITA</div>
-                    </div>
-                    <img src="${vis.logo}" class="w-8 h-8 object-contain" />
-                  </div>
-                </div>
-
-                <div class="flex items-center justify-between text-xs text-slate-400 mt-4">
-                  <span>${fechaEtiqueta}</span>
-                  <span>Proy xG ${p.xg_local}–${p.xg_visita}</span>
-                </div>
-
-                <div class="mt-3 bg-[#091a12] border border-[#00FF7F]/35 rounded-xl p-3.5">
-                  <div class="flex items-center justify-between">
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-neon">PICK REGISTRADO (${p.prob_pick}%)</span>
-                    <span class="text-[10px] text-slate-400">${esFinal ? "FINAL" : "PRE-JUEGO"}</span>
-                  </div>
-                  <div class="flex items-center justify-between mt-1.5 gap-2">
-                    <span class="text-sm font-extrabold text-white">${p.pick_label}</span>
-                    ${estadoRightHtml}
-                  </div>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join("");
+                `;
+              }).join("")}
+            </div>`
+          : "";
 
         return `
-          <div class="space-y-4">
-            <div class="card-dark rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-[#00FF7F]">
+          <div class="space-y-3">
+            <button type="button" onclick="toggleJornadaAcordeon(${j.jornada_num})" class="w-full text-left card-dark rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-[#00FF7F] hover:bg-[#101c15] transition">
               <div class="flex items-center gap-3">
+                <span class="text-neon text-sm font-black w-4">${isOpen ? "▾" : "▸"}</span>
                 <h3 class="text-base font-black uppercase tracking-wider text-white">${j.titulo}</h3>
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider ${badgeColor}">${j.estado_jornada}</span>
+                <span class="text-[11px] text-slate-400 font-semibold">(${j.total_partidos} juegos)</span>
               </div>
-              <div>${resumenJHtml}</div>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              ${cardsHtml}
-            </div>
+              <div class="flex items-center gap-3">
+                ${resumenJHtml}
+                <span class="text-[10px] uppercase tracking-wider text-slate-400 border border-[#1f3328] rounded-md px-2 py-0.5">
+                  ${isOpen ? "Ocultar" : "Ver juegos"}
+                </span>
+              </div>
+            </button>
+            ${cardsHtml}
           </div>
         `;
       }).join("");
