@@ -140,7 +140,7 @@
           MODELOS CUANTITATIVOS <span class="text-emerald-500">IA</span>
         </h1>
         <p class="text-slate-500 text-sm sm:text-base mt-2">
-          Simulaciones Monte Carlo (25,000 iteraciones), Dixon-Coles, Elo Dinámico, clima por estadio y auditoría inmutable.
+          Simulaciones Monte Carlo (25,000 iteraciones), Dixon-Coles, Elo Dinámico, clima por estadio y auditoría oficial por jornada.
         </p>
       </div>
 
@@ -293,7 +293,7 @@
 
         <div class="card-dark rounded-2xl p-5">
           <div class="text-xs font-extrabold uppercase tracking-widest text-neon mb-4">
-            RANKING DEL DÍA · MEJORES PICKS CONGELADOS (CUOTA MÍNIMA @1.52 · SIN CAMBIOS PRE-JUEGO)
+            RANKING DEL DÍA · MEJORES PICKS ELEGIDOS (CUOTA MÍNIMA @1.52 · MULTI-MERCADO)
           </div>
           <div id="rankingDiaList" class="divide-y divide-[#16241d]"></div>
         </div>
@@ -410,7 +410,7 @@
         <div class="card-dark rounded-2xl p-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-extrabold uppercase tracking-widest text-neon">
-              AUDITORÍA OFICIAL POR JORNADA · PICKS CONGELADOS INMUTABLES (MOMIO ≥ @1.52)
+              AUDITORÍA OFICIAL POR JORNADA · PICKS ELEGIDOS PRE-JUEGO (MOMIO ≥ @1.52)
             </div>
             <div class="flex items-center gap-2">
               <button type="button" onclick="alternarTodasJornadas(true)" class="px-2.5 py-1 rounded-lg bg-[#0d1f15] hover:bg-[#143021] text-[10px] font-extrabold uppercase text-neon border border-[#00FF7F]/40 transition">
@@ -425,7 +425,7 @@
             Sincronizando pronósticos registrados...
           </div>
           <p class="text-xs text-slate-400 mt-1">
-            En cuanto el sistema detecta los juegos de la jornada y los simula, congela el pick y su momio inmediatamente (sin cambios posteriores). Haz clic en cada jornada para ver o cerrar sus resultados (<strong class="text-neon">✓</strong> / <strong class="text-rose-400">✗</strong>).
+            En cuanto el sistema detecta los juegos de la jornada y los simula, fija el pick elegido y su momio inmediatamente (sin cambios posteriores). Haz clic en cada jornada para ver o cerrar sus resultados (<strong class="text-neon">✓</strong> / <strong class="text-rose-400">✗</strong>).
           </p>
         </div>
 
@@ -755,7 +755,7 @@
       return { listaMercados, masSegura, mejorValor };
     }
 
-    function renderPanelResultadosEstiloPro(info, mercado, dep, userOdds = {}, pickCongelado = null) {
+    function renderPanelResultadosEstiloPro(info, mercado, dep, userOdds = {}, pickElegido = null) {
       const locMeta = getTeamMeta(info.local_modelo || info.local);
       const visMeta = getTeamMeta(info.visitante_modelo || info.visitante);
       const elo = dep.fuerzas_y_elo_dinamico;
@@ -768,7 +768,7 @@
       const climaObj = extra.estadio_y_clima || {};
 
       const evalData = evaluarTodosLosMercados(locMeta, visMeta, dep, userOdds);
-      const pickHighlight = pickCongelado || {
+      const pickHighlight = pickElegido || {
         label: evalData.masSegura.nombre,
         prob: evalData.masSegura.prob,
         momio: evalData.masSegura.cuotaJusta
@@ -863,7 +863,7 @@
             <div class="bg-[#091a12] border border-[#00FF7F]/60 rounded-2xl p-5 flex items-center justify-between neon-glow">
               <div>
                 <div class="text-[10px] font-extrabold uppercase tracking-widest text-neon">
-                  🔒 PICK OFICIAL CONGELADO (MOMIO ≥ @1.52)
+                  🎯 PICK PRINCIPAL ELEGIDO (MOMIO ≥ @1.52)
                 </div>
                 <div class="text-lg font-black text-white mt-1">${pickHighlight.label}</div>
                 <div class="text-xs text-slate-300 mt-0.5">Momio recomendado: <strong class="text-neon">@${pickHighlight.momio}</strong></div>
@@ -928,7 +928,7 @@
         `▸ Elo Dinámico · ${elo.elo_local} vs ${elo.elo_visitante} (Dif: ${elo.diferencial_elo})`,
         `▸ Dixon-Coles + Poisson xG · Proy ${elo.xg_proyectado_local}–${elo.xg_proyectado_visitante} goles`,
         `▸ Ejecutando 25,000 simulaciones Monte Carlo → ${locMeta.abbr} ${mc.probabilidades_1X2_pct.local_1}% | X ${mc.probabilidades_1X2_pct.empate_X}% | ${visMeta.abbr} ${mc.probabilidades_1X2_pct.visita_2}%`,
-        `▸ Aplicando filtro de cuota mínima @1.52 y congelando pick oficial...`
+        `▸ Aplicando filtro de cuota mínima @1.52 y seleccionando pick ideal...`
       ];
 
       bar.style.width = "10%";
@@ -1053,26 +1053,24 @@
     function obtenerPickSincronizadoPartido(matchObj) {
       const info = matchObj.partido_info || {};
       const evId = String(info.event_id || "");
-      // 1. Buscar primero en auditoriaCache (fuente única congelada)
       const regAud = (auditoriaCache.partidos || []).find(r => String(r.event_id) === evId);
       if (regAud) {
         return {
           label: regAud.pick_label,
           prob: regAud.prob_pick,
           momio: regAud.momio_pick || roundMomio(regAud.prob_pick),
-          desc: "PICK OFICIAL CONGELADO · CUOTA ≥ @1.52"
+          desc: "PICK ELEGIDO · CUOTA ≥ @1.52"
         };
       }
-      // 2. Respaldo del objeto de jornada
       if (matchObj.pick_oficial_congelado) {
         return {
           label: matchObj.pick_oficial_congelado.label,
           prob: matchObj.pick_oficial_congelado.prob,
           momio: matchObj.pick_oficial_congelado.momio || roundMomio(matchObj.pick_oficial_congelado.prob),
-          desc: "PICK OFICIAL CONGELADO · CUOTA ≥ @1.52"
+          desc: "PICK ELEGIDO · CUOTA ≥ @1.52"
         };
       }
-      return { label: "Analizando", prob: 55.0, momio: 1.72, desc: "PICK OFICIAL" };
+      return { label: "Analizando", prob: 55.0, momio: 1.72, desc: "PICK ELEGIDO" };
     }
 
     function roundMomio(prob) {
@@ -1204,7 +1202,7 @@
 
             <div class="mt-3 bg-[#091a12] border border-[#00FF7F]/40 rounded-xl p-3.5">
               <div class="flex items-center justify-between">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-neon">🔒 PICK CONGELADO</span>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-neon">🎯 PICK PRINCIPAL</span>
                 <span class="text-[11px] font-black text-neon">Momio @${bestPick.momio}</span>
               </div>
               <div class="flex items-center justify-between mt-1 gap-2">
@@ -1244,7 +1242,7 @@
       if (fin === 0) {
         headerDiv.innerHTML = `
           Balance global acumulado: <span class="text-neon font-black">0/0</span>
-          <span class="text-slate-400 text-xs font-normal ml-2">(${reg} pronósticos congelados pre-juego esperando resultado final)</span>
+          <span class="text-slate-400 text-xs font-normal ml-2">(${reg} pronósticos registrados esperando resultado final)</span>
         `;
       } else {
         const efecGlobal = ((auditoriaCache.aciertos_pick / fin) * 100).toFixed(1);
@@ -1278,7 +1276,7 @@
         const resumenJHtml = isAuditada
           ? `<span class="text-sm font-black text-neon">✓ ${j.aciertos_pick}/${j.total_finalizados} acertados (${j.efectividad_pct}%)</span>
              ${j.total_pendientes > 0 ? `<span class="text-xs text-slate-400 ml-2">· ${j.total_pendientes} pendientes</span>` : ""}`
-          : `<span class="text-xs font-bold text-amber-300">⏳ ${j.total_partidos} pronósticos congelados · esperando inicio</span>`;
+          : `<span class="text-xs font-bold text-amber-300">⏳ ${j.total_partidos} picks elegidos · esperando inicio</span>`;
 
         const cardsHtml = isOpen
           ? `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 pt-2">
@@ -1328,7 +1326,7 @@
 
                       <div class="mt-3 bg-[#091a12] border border-[#00FF7F]/35 rounded-xl p-3.5">
                         <div class="flex items-center justify-between">
-                          <span class="text-[10px] font-extrabold uppercase tracking-wider text-neon">PICK CONGELADO (${p.prob_pick}%)</span>
+                          <span class="text-[10px] font-extrabold uppercase tracking-wider text-neon">PICK ELEGIDO (${p.prob_pick}%)</span>
                           <span class="text-[11px] font-black text-neon">Momio @${momioShow}</span>
                         </div>
                         <div class="flex items-center justify-between mt-1.5 gap-2">
