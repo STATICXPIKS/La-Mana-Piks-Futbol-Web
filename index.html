@@ -836,18 +836,18 @@
       const locKey = document.getElementById("simSelectLocal").value;
       const visKey = document.getElementById("simSelectVisita").value;
       const match = jornadaCache.find(m => m?.partido_info?.local_modelo === locKey && m?.partido_info?.visitante_modelo === visKey);
-      if (!match) {
-        alert("Este cruce no está en la cartelera activa hoy, pero puedes ingresar manualmente las cuotas de tu casino y ejecutar la simulación.");
+      if (!match || !match.bloque_1_mercado_cuotas?.tiene_cuotas_en_vivo) {
+        alert("Las casas de apuestas aún no publican cuotas abiertas para este partido. Puedes ingresarlas manualmente en los campos de abajo y ejecutar la simulación.");
         return;
       }
       const c = match.bloque_1_mercado_cuotas?.cuotas_decimales || {};
       if (c.local_1) document.getElementById("odd_1").value = c.local_1;
       if (c.empate_X) document.getElementById("odd_X").value = c.empate_X;
       if (c.visita_2) document.getElementById("odd_2").value = c.visita_2;
-      alert("Cuotas disponibles cargadas desde el mercado.");
+      alert("Cuotas en vivo cargadas desde ESPN Odds.");
     }
 
-    function evaluarTodosLosMercados(locMeta, visMeta, dep, userOdds) {
+    function evaluarTodosLosMercados(locMeta, visMeta, dep, userOdds, liveMktOdds = {}) {
       const mc = dep.simulacion_monte_carlo;
       const p1x2 = mc.probabilidades_1X2_pct;
       const pgol = mc.mercados_goles_pct;
@@ -862,20 +862,20 @@
       const prob12 = Number((prob1 + prob2).toFixed(2));
 
       const listaMercados = [
-        { id: "1", nombre: `${locMeta.nombre} gana (1)`, prob: prob1, cuotaUser: userOdds.odd_1 || 0 },
-        { id: "X", nombre: `Empate (X)`, prob: probX, cuotaUser: userOdds.odd_X || 0 },
-        { id: "2", nombre: `${visMeta.nombre} gana (2)`, prob: prob2, cuotaUser: userOdds.odd_2 || 0 },
-        { id: "1X", nombre: `Doble Oportunidad ${locMeta.abbr} o Empate (1X)`, prob: prob1X, cuotaUser: userOdds.odd_1X || 0 },
-        { id: "X2", nombre: `Doble Oportunidad ${visMeta.abbr} o Empate (X2)`, prob: probX2, cuotaUser: userOdds.odd_X2 || 0 },
-        { id: "12", nombre: `Doble Oportunidad ${locMeta.abbr} o ${visMeta.abbr} (12)`, prob: prob12, cuotaUser: 0 },
-        { id: "O25", nombre: `Más de 2.5 Goles (Over 2.5)`, prob: pgol.over_2_5, cuotaUser: userOdds.odd_O25 || 0 },
-        { id: "U25", nombre: `Menos de 2.5 Goles (Under 2.5)`, prob: pgol.under_2_5, cuotaUser: userOdds.odd_U25 || 0 },
-        { id: "BTTS_Y", nombre: `Ambos Equipos Anotan · SÍ`, prob: pgol.ambos_anotan_SI, cuotaUser: userOdds.odd_BTTS_Y || 0 },
-        { id: "BTTS_N", nombre: `Ambos Equipos Anotan · NO`, prob: pgol.ambos_anotan_NO, cuotaUser: userOdds.odd_BTTS_N || 0 },
-        { id: "CORN_O95", nombre: `Córners · Más de 9.5 (Over 9.5)`, prob: pcorn.over_9_5 || 50, cuotaUser: userOdds.odd_CO95 || 0 },
-        { id: "CORN_U95", nombre: `Córners · Menos de 9.5 (Under 9.5)`, prob: pcorn.under_9_5 || 50, cuotaUser: 0 },
-        { id: "CARD_O35", nombre: `Tarjetas · Más de 3.5 (Over 3.5)`, prob: pcards.over_3_5 || 50, cuotaUser: userOdds.odd_CA35 || 0 },
-        { id: "CARD_U35", nombre: `Tarjetas · Menos de 3.5 (Under 3.5)`, prob: pcards.under_3_5 || 50, cuotaUser: 0 }
+        { id: "1", nombre: `${locMeta.nombre} gana (1)`, prob: prob1, cuotaUser: userOdds.odd_1 || 0, cuotaLive: liveMktOdds.local_1 || 0 },
+        { id: "X", nombre: `Empate (X)`, prob: probX, cuotaUser: userOdds.odd_X || 0, cuotaLive: liveMktOdds.empate_X || 0 },
+        { id: "2", nombre: `${visMeta.nombre} gana (2)`, prob: prob2, cuotaUser: userOdds.odd_2 || 0, cuotaLive: liveMktOdds.visita_2 || 0 },
+        { id: "1X", nombre: `Doble Oportunidad ${locMeta.abbr} o Empate (1X)`, prob: prob1X, cuotaUser: userOdds.odd_1X || 0, cuotaLive: 0 },
+        { id: "X2", nombre: `Doble Oportunidad ${visMeta.abbr} o Empate (X2)`, prob: probX2, cuotaUser: userOdds.odd_X2 || 0, cuotaLive: 0 },
+        { id: "12", nombre: `Doble Oportunidad ${locMeta.abbr} o ${visMeta.abbr} (12)`, prob: prob12, cuotaUser: 0, cuotaLive: 0 },
+        { id: "O25", nombre: `Más de 2.5 Goles (Over 2.5)`, prob: pgol.over_2_5, cuotaUser: userOdds.odd_O25 || 0, cuotaLive: 0 },
+        { id: "U25", nombre: `Menos de 2.5 Goles (Under 2.5)`, prob: pgol.under_2_5, cuotaUser: userOdds.odd_U25 || 0, cuotaLive: 0 },
+        { id: "BTTS_Y", nombre: `Ambos Equipos Anotan · SÍ`, prob: pgol.ambos_anotan_SI, cuotaUser: userOdds.odd_BTTS_Y || 0, cuotaLive: 0 },
+        { id: "BTTS_N", nombre: `Ambos Equipos Anotan · NO`, prob: pgol.ambos_anotan_NO, cuotaUser: userOdds.odd_BTTS_N || 0, cuotaLive: 0 },
+        { id: "CORN_O95", nombre: `Córners · Más de 9.5 (Over 9.5)`, prob: pcorn.over_9_5 || 50, cuotaUser: userOdds.odd_CO95 || 0, cuotaLive: 0 },
+        { id: "CORN_U95", nombre: `Córners · Menos de 9.5 (Under 9.5)`, prob: pcorn.under_9_5 || 50, cuotaUser: 0, cuotaLive: 0 },
+        { id: "CARD_O35", nombre: `Tarjetas · Más de 3.5 (Over 3.5)`, prob: pcards.over_3_5 || 50, cuotaUser: userOdds.odd_CA35 || 0, cuotaLive: 0 },
+        { id: "CARD_U35", nombre: `Tarjetas · Menos de 3.5 (Under 3.5)`, prob: pcards.under_3_5 || 50, cuotaUser: 0, cuotaLive: 0 }
       ];
 
       listaMercados.forEach(m => {
@@ -916,8 +916,9 @@
       const cardPct = mc.mercados_tarjetas_pct || {};
       const desg = dep.desgaste_y_doble_competencia || {};
       const climaObj = extra.estadio_y_clima || {};
+      const liveMktOdds = (mercado && mercado.tiene_cuotas_en_vivo) ? (mercado.cuotas_decimales || {}) : {};
 
-      const evalData = evaluarTodosLosMercados(locMeta, visMeta, dep, userOdds);
+      const evalData = evaluarTodosLosMercados(locMeta, visMeta, dep, userOdds, liveMktOdds);
       const pickHighlight = pickElegido || {
         label: evalData.masSegura.nombre,
         prob: evalData.masSegura.prob,
@@ -928,13 +929,17 @@
         const barColor = m.prob >= 62 ? "bg-emerald-500" : (m.prob >= 50 ? "bg-emerald-600" : "bg-slate-400");
         const badgeRight = m.badge
           ? `<span class="px-2.5 py-1 rounded-full text-[10px] tracking-wider uppercase ${m.badge.clase}">${m.badge.texto}</span>`
-          : `<span class="px-2.5 py-1 rounded-lg subcard-surface text-[11px] font-mono text-sec font-semibold">cuota @${m.cuotaJusta}</span>`;
+          : `<span class="px-2.5 py-1 rounded-lg subcard-surface text-[11px] font-mono text-sec font-semibold">cuota justa @${m.cuotaJusta}</span>`;
+
+        const extraOddText = m.cuotaUser > 1
+          ? ` • Tu casino: <strong class="text-acc">@${m.cuotaUser.toFixed(2)}</strong>`
+          : (m.cuotaLive > 1 ? ` • Mercado ESPN: <strong class="text-sky-dyn">@${Number(m.cuotaLive).toFixed(2)}</strong>` : "");
 
         return `
           <div class="py-2.5 border-b border-slate-500/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div class="sm:w-5/12">
               <div class="text-xs font-extrabold text-main">${m.nombre}</div>
-              <div class="text-[10px] text-mut">Momio est.: <strong class="text-sec">@${m.cuotaJusta}</strong> ${m.cuotaUser > 1 ? `• Tu casino: <strong class="text-acc">@${m.cuotaUser.toFixed(2)}</strong>` : ""}</div>
+              <div class="text-[10px] text-mut">Momio justo: <strong class="text-sec">@${m.cuotaJusta}</strong>${extraOddText}</div>
             </div>
             <div class="sm:w-4/12 flex items-center gap-3">
               <div class="flex-1 h-2.5 bg-slate-500/20 rounded-full overflow-hidden">
@@ -1005,7 +1010,6 @@
             </div>
           </div>
 
-          <!-- Bloque Empírico de Córners y Tarjetas -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="subcard-surface rounded-2xl p-4 space-y-1.5 text-xs">
               <div class="flex items-center justify-between">
@@ -1062,14 +1066,14 @@
                         💎 MEJOR VALOR MATEMÁTICO EN TU CASINO
                       </div>
                       <div class="text-lg font-black text-main mt-1">${evalData.mejorValor.nombre}</div>
-                      <div class="text-xs text-sec mt-0.5">Prob: ${evalData.mejorValor.prob}% • Cuota: @${evalData.mejorValor.cuotaUser.toFixed(2)}</div>
+                      <div class="text-xs text-sec mt-0.5">Prob: ${evalData.mejorValor.prob}% • Tu cuota: @${evalData.mejorValor.cuotaUser.toFixed(2)}</div>
                     </div>
                     <div class="text-xl font-black text-acc">${evalData.mejorValor.evPct > 0 ? '+' + evalData.mejorValor.evPct : evalData.mejorValor.evPct}% EV</div>`
                   : `<div>
                       <div class="text-[10px] font-extrabold uppercase tracking-widest text-acc">
                         💡 CONOCE EL VALOR (+EV) DE TU CASINO
                       </div>
-                      <div class="text-xs text-sec mt-1">Ingresa las cuotas de tu casa de apuestas arriba para detectar automáticamente qué pick cumple ELITE BET o VALUE BET (≥@1.52).</div>
+                      <div class="text-xs text-sec mt-1">Ve a la pestaña <strong>SIMULADOR</strong> e ingresa las cuotas de tu casa de apuestas para calcular qué pick cumple ELITE BET o VALUE BET (≥@1.52).</div>
                     </div>`
               }
             </div>
@@ -1572,16 +1576,16 @@
       if (!m) return;
       const loc = getTeamMeta(m.partido_info.local_modelo || m.partido_info.local);
       const vis = getTeamMeta(m.partido_info.visitante_modelo || m.partido_info.visitante);
-      const cuotasMkt = m.bloque_1_mercado_cuotas?.cuotas_decimales || {};
       const pickSync = obtenerPickSincronizadoPartido(m);
 
+      // No inyectar cuotas como "Tu casino" al abrir desde PARTIDOS
       mostrarAnimacionAnalisis(loc, vis, m.bloque_2_deportivo_y_extracancha, () => {
         document.getElementById("modalTitulo").textContent = `${m.partido_info.local} vs ${m.partido_info.visitante}`;
         document.getElementById("modalContenido").innerHTML = renderPanelResultadosEstiloPro(
           m.partido_info,
           m.bloque_1_mercado_cuotas,
           m.bloque_2_deportivo_y_extracancha,
-          { odd_1: cuotasMkt.local_1 || 0, odd_X: cuotasMkt.empate_X || 0, odd_2: cuotasMkt.visita_2 || 0 },
+          {},
           pickSync
         );
         document.getElementById("modalDetalle").classList.remove("hidden");
