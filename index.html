@@ -25,7 +25,6 @@
       --accent-text: #047857;
       --card-shadow: 0 10px 25px -6px rgba(15, 23, 42, 0.07), 0 4px 10px -3px rgba(15, 23, 42, 0.04);
       --card-shadow-hover: 0 14px 30px -6px rgba(5, 150, 105, 0.14), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
-      --pill-bg: #FFFFFF;
       --input-bg: #FFFFFF;
       --sky-text: #075985;
       --amber-text: #92400E;
@@ -49,7 +48,6 @@
       --accent-text: #34D399;
       --card-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.05);
       --card-shadow-hover: 0 14px 32px -6px rgba(16, 185, 129, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      --pill-bg: #1E2931;
       --input-bg: #141C22;
       --sky-text: #7DD3FC;
       --amber-text: #FCD34D;
@@ -233,7 +231,7 @@
           MODELOS CUANTITATIVOS <span class="text-acc">IA</span>
         </h1>
         <p class="text-sec text-sm sm:text-base mt-2">
-          Simulaciones Monte Carlo (25,000 iteraciones), Dixon-Coles, Elo Dinámico, clima por estadio y auditoría oficial por jornada.
+          Simulaciones Monte Carlo (25,000 iteraciones), Dixon-Coles, Elo Dinámico, Córners, Tarjetas y auditoría oficial.
         </p>
       </div>
 
@@ -247,7 +245,7 @@
               </span>
             </div>
             <h2 class="text-center text-xl font-black text-main mt-3">PREMIER-IA</h2>
-            <p class="text-center text-xs text-mut mt-0.5">Dixon-Coles, xG, Clima y Momios ≥1.52</p>
+            <p class="text-center text-xs text-mut mt-0.5">xG, Córners, Tarjetas y Momios ≥1.52</p>
 
             <div class="my-6 flex flex-col items-center justify-center">
               <div class="w-24 h-24 rounded-2xl pick-box flex items-center justify-center p-3">
@@ -383,7 +381,7 @@
     <div class="max-w-7xl mx-auto px-4 pt-6">
       <div id="leagueLoader" class="text-center py-20">
         <div class="inline-block w-10 h-10 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mb-3"></div>
-        <p class="text-acc text-sm font-bold tracking-wide">Sincronizando estadios, clima, momios ≥1.52 y probabilidades Dixon-Coles...</p>
+        <p class="text-acc text-sm font-bold tracking-wide">Sincronizando estadios, clima, córners, tarjetas y momios ≥1.52...</p>
       </div>
 
       <!-- ==================== PESTAÑA 1: PARTIDOS ==================== -->
@@ -478,23 +476,31 @@
             </div>
 
             <div class="pt-3 border-t border-slate-500/15">
-              <div class="text-[11px] font-bold uppercase text-mut mb-2">3. TOTAL DE GOLES (2.5) Y AMBOS ANOTAN (BTTS)</div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="text-[11px] font-bold uppercase text-mut mb-2">3. GOLES (2.5) · AMBOS ANOTAN · CÓRNERS · TARJETAS</div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                 <div>
-                  <label class="block text-[11px] text-sec font-semibold mb-1">Cuota Over 2.5</label>
-                  <input id="odd_O25" type="text" placeholder="ej. 1.85" class="w-full input-dyn rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none" />
+                  <label class="block text-[11px] text-sec font-semibold mb-1">Over 2.5 Goles</label>
+                  <input id="odd_O25" type="text" placeholder="ej. 1.85" class="w-full input-dyn rounded-xl px-3 py-2 text-sm font-bold outline-none" />
                 </div>
                 <div>
-                  <label class="block text-[11px] text-sec font-semibold mb-1">Cuota Under 2.5</label>
-                  <input id="odd_U25" type="text" placeholder="ej. 1.95" class="w-full input-dyn rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none" />
+                  <label class="block text-[11px] text-sec font-semibold mb-1">Under 2.5 Goles</label>
+                  <input id="odd_U25" type="text" placeholder="ej. 1.95" class="w-full input-dyn rounded-xl px-3 py-2 text-sm font-bold outline-none" />
                 </div>
                 <div>
                   <label class="block text-[11px] text-sec font-semibold mb-1">Ambos Anotan SÍ</label>
-                  <input id="odd_BTTS_Y" type="text" placeholder="ej. 1.75" class="w-full input-dyn rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none" />
+                  <input id="odd_BTTS_Y" type="text" placeholder="ej. 1.75" class="w-full input-dyn rounded-xl px-3 py-2 text-sm font-bold outline-none" />
                 </div>
                 <div>
                   <label class="block text-[11px] text-sec font-semibold mb-1">Ambos Anotan NO</label>
-                  <input id="odd_BTTS_N" type="text" placeholder="ej. 2.00" class="w-full input-dyn rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none" />
+                  <input id="odd_BTTS_N" type="text" placeholder="ej. 2.00" class="w-full input-dyn rounded-xl px-3 py-2 text-sm font-bold outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-sec font-semibold mb-1">Over 9.5 Córners</label>
+                  <input id="odd_CO95" type="text" placeholder="ej. 1.80" class="w-full input-dyn rounded-xl px-3 py-2 text-sm font-bold outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-sec font-semibold mb-1">Over 3.5 Tarjetas</label>
+                  <input id="odd_CA35" type="text" placeholder="ej. 1.78" class="w-full input-dyn rounded-xl px-3 py-2 text-sm font-bold outline-none" />
                 </div>
               </div>
             </div>
@@ -654,7 +660,6 @@
         aplicarTema(saved);
         return;
       }
-      // Auto-detección por hora local (19:00 a 06:59 -> Noche, 07:00 a 18:59 -> Día)
       const hora = new Date().getHours();
       aplicarTema((hora >= 19 || hora < 7) ? "night" : "day");
     }
@@ -843,8 +848,11 @@
     }
 
     function evaluarTodosLosMercados(locMeta, visMeta, dep, userOdds) {
-      const p1x2 = dep.simulacion_monte_carlo.probabilidades_1X2_pct;
-      const pgol = dep.simulacion_monte_carlo.mercados_goles_pct;
+      const mc = dep.simulacion_monte_carlo;
+      const p1x2 = mc.probabilidades_1X2_pct;
+      const pgol = mc.mercados_goles_pct;
+      const pcorn = mc.mercados_corners_pct || {};
+      const pcards = mc.mercados_tarjetas_pct || {};
 
       const prob1 = p1x2.local_1;
       const probX = p1x2.empate_X;
@@ -863,7 +871,11 @@
         { id: "O25", nombre: `Más de 2.5 Goles (Over 2.5)`, prob: pgol.over_2_5, cuotaUser: userOdds.odd_O25 || 0 },
         { id: "U25", nombre: `Menos de 2.5 Goles (Under 2.5)`, prob: pgol.under_2_5, cuotaUser: userOdds.odd_U25 || 0 },
         { id: "BTTS_Y", nombre: `Ambos Equipos Anotan · SÍ`, prob: pgol.ambos_anotan_SI, cuotaUser: userOdds.odd_BTTS_Y || 0 },
-        { id: "BTTS_N", nombre: `Ambos Equipos Anotan · NO`, prob: pgol.ambos_anotan_NO, cuotaUser: userOdds.odd_BTTS_N || 0 }
+        { id: "BTTS_N", nombre: `Ambos Equipos Anotan · NO`, prob: pgol.ambos_anotan_NO, cuotaUser: userOdds.odd_BTTS_N || 0 },
+        { id: "CORN_O95", nombre: `Córners · Más de 9.5 (Over 9.5)`, prob: pcorn.over_9_5 || 50, cuotaUser: userOdds.odd_CO95 || 0 },
+        { id: "CORN_U95", nombre: `Córners · Menos de 9.5 (Under 9.5)`, prob: pcorn.under_9_5 || 50, cuotaUser: 0 },
+        { id: "CARD_O35", nombre: `Tarjetas · Más de 3.5 (Over 3.5)`, prob: pcards.over_3_5 || 50, cuotaUser: userOdds.odd_CA35 || 0 },
+        { id: "CARD_U35", nombre: `Tarjetas · Menos de 3.5 (Under 3.5)`, prob: pcards.under_3_5 || 50, cuotaUser: 0 }
       ];
 
       listaMercados.forEach(m => {
@@ -900,6 +912,8 @@
       const tabla = extra.presion_tabla_y_clasificacion || {};
       const mc = dep.simulacion_monte_carlo;
       const golesPct = mc.mercados_goles_pct || {};
+      const cornPct = mc.mercados_corners_pct || {};
+      const cardPct = mc.mercados_tarjetas_pct || {};
       const desg = dep.desgaste_y_doble_competencia || {};
       const climaObj = extra.estadio_y_clima || {};
 
@@ -983,8 +997,41 @@
             <div class="text-amb-dyn">
               ⏱️ <span class="text-sec">Descanso real y Copas/UEFA:</span> <strong>${locMeta.abbr} ${etiqFatL}</strong> • <strong>${visMeta.abbr} ${etiqFatV}</strong>
             </div>
-            <div class="pt-0.5 text-acc">
+            <div class="text-acc">
               📊 Tabla: <strong>${locMeta.abbr} #${tabla.local?.posicion_actual || "-"}</strong> (${tabla.local?.contexto_clasificacion || "-"}) • <strong>${visMeta.abbr} #${tabla.visitante?.posicion_actual || "-"}</strong> (${tabla.visitante?.contexto_clasificacion || "-"})
+            </div>
+            <div class="text-sec pt-0.5">
+              ⚖️ <span class="text-mut">Ajustes Calibrados:</span> <strong>${elo.ajuste_rival_directo || "Estándar"}</strong> • <strong>${elo.ajuste_plantilla_vs_racha || "Estándar"}</strong>
+            </div>
+          </div>
+
+          <!-- Bloque Empírico de Córners y Tarjetas -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="subcard-surface rounded-2xl p-4 space-y-1.5 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-black uppercase tracking-wider text-acc">🚩 PROYECCIÓN DE CÓRNERS (BANDAS VS CENTRO)</span>
+                <span class="font-black text-main">Proy: ${cornPct.corners_proyectados_total || "-"} (${cornPct.corners_proyectados_local || "-"}-${cornPct.corners_proyectados_visita || "-"})</span>
+              </div>
+              <div class="text-sec">${cornPct.lectura_bandas || ""} (Ratio bandas: ${locMeta.abbr} ${cornPct.ratio_bandas_local || "-"} vs ${visMeta.abbr} ${cornPct.ratio_bandas_visita || "-"})</div>
+              <div class="flex flex-wrap gap-3 pt-1 font-bold text-main">
+                <span>Over 8.5: <strong class="text-acc">${cornPct.over_8_5 || 0}%</strong></span>
+                <span>Over 9.5: <strong class="text-acc">${cornPct.over_9_5 || 0}%</strong></span>
+                <span>Under 9.5: <strong class="text-sec">${cornPct.under_9_5 || 0}%</strong></span>
+                <span>Over 10.5: <strong class="text-acc">${cornPct.over_10_5 || 0}%</strong></span>
+              </div>
+            </div>
+
+            <div class="subcard-surface rounded-2xl p-4 space-y-1.5 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-black uppercase tracking-wider text-amb-dyn">🟨 PROYECCIÓN DE TARJETAS (DISCIPLINA)</span>
+                <span class="font-black text-main">Proy: ${cardPct.tarjetas_proyectadas_total || "-"} tarjetas</span>
+              </div>
+              <div class="text-sec">${cardPct.lectura_disciplina || ""}</div>
+              <div class="flex flex-wrap gap-3 pt-1 font-bold text-main">
+                <span>Over 3.5: <strong class="text-amb-dyn">${cardPct.over_3_5 || 0}%</strong></span>
+                <span>Under 3.5: <strong class="text-sec">${cardPct.under_3_5 || 0}%</strong></span>
+                <span>Over 4.5: <strong class="text-amb-dyn">${cardPct.over_4_5 || 0}%</strong></span>
+              </div>
             </div>
           </div>
 
@@ -1053,15 +1100,16 @@
 
       const elo = dep.fuerzas_y_elo_dinamico;
       const mc = dep.simulacion_monte_carlo;
-      const desg = dep.desgaste_y_doble_competencia || {};
+      const corn = mc.mercados_corners_pct || {};
+      const card = mc.mercados_tarjetas_pct || {};
       const clima = dep.factores_extra_cancha?.estadio_y_clima || {};
 
       const pasos = [
         `▸ Sincronizando temporadas 2025-26 + 2026-27 Premier League`,
         `▸ Sede: ${clima.estadio || "Estadio Oficial"} · Clima: ${clima.resumen_clima || "Templado"}`,
-        `▸ Evaluando descanso real y Copas/UEFA · ${locMeta.abbr} ${desg.local?.etiqueta || "7d"} vs ${visMeta.abbr} ${desg.visitante?.etiqueta || "7d"}`,
-        `▸ Elo Dinámico · ${elo.elo_local} vs ${elo.elo_visitante} (Dif: ${elo.diferencial_elo})`,
-        `▸ Dixon-Coles + Poisson xG · Proy ${elo.xg_proyectado_local}–${elo.xg_proyectado_visitante} goles`,
+        `▸ Evaluando rival directo y plantilla vs. racha reciente`,
+        `▸ Elo Dinámico · ${elo.elo_local} vs ${elo.elo_visitante} (Proy xG ${elo.xg_proyectado_local}–${elo.xg_proyectado_visitante})`,
+        `▸ Córners por bandas: Proy ${corn.corners_proyectados_total || "-"} (O9.5: ${corn.over_9_5 || 0}%) · Tarjetas: Proy ${card.tarjetas_proyectadas_total || "-"} (O3.5: ${card.over_3_5 || 0}%)`,
         `▸ Ejecutando 25,000 simulaciones Monte Carlo → ${locMeta.abbr} ${mc.probabilidades_1X2_pct.local_1}% | X ${mc.probabilidades_1X2_pct.empate_X}% | ${visMeta.abbr} ${mc.probabilidades_1X2_pct.visita_2}%`,
         `▸ Aplicando filtro de cuota mínima @1.52 y seleccionando pick ideal...`
       ];
@@ -1113,7 +1161,9 @@
         odd_O25: parseCuotaUsuario(document.getElementById("odd_O25").value),
         odd_U25: parseCuotaUsuario(document.getElementById("odd_U25").value),
         odd_BTTS_Y: parseCuotaUsuario(document.getElementById("odd_BTTS_Y").value),
-        odd_BTTS_N: parseCuotaUsuario(document.getElementById("odd_BTTS_N").value)
+        odd_BTTS_N: parseCuotaUsuario(document.getElementById("odd_BTTS_N").value),
+        odd_CO95: parseCuotaUsuario(document.getElementById("odd_CO95").value),
+        odd_CA35: parseCuotaUsuario(document.getElementById("odd_CA35").value)
       };
 
       const cont = document.getElementById("simResultadoContainer");
@@ -1286,8 +1336,11 @@
       const info = matchObj.partido_info || {};
       const dep = matchObj.bloque_2_deportivo_y_extracancha;
       const elo = dep.fuerzas_y_elo_dinamico;
-      const probs = dep.simulacion_monte_carlo.probabilidades_1X2_pct;
-      const goles = dep.simulacion_monte_carlo.mercados_goles_pct;
+      const mc = dep.simulacion_monte_carlo;
+      const probs = mc.probabilidades_1X2_pct;
+      const goles = mc.mercados_goles_pct;
+      const corn = mc.mercados_corners_pct || {};
+      const card = mc.mercados_tarjetas_pct || {};
       const desg = dep.desgaste_y_doble_competencia || {};
       const loc = getTeamMeta(info.local_modelo || info.local);
       const vis = getTeamMeta(info.visitante_modelo || info.visitante);
@@ -1340,9 +1393,11 @@
               <span>Proy xG <strong class="text-main">${elo.xg_proyectado_local}–${elo.xg_proyectado_visitante}</strong></span>
             </div>
 
-            <div class="grid grid-cols-2 gap-2 mt-2.5 text-[10px] text-sec subcard-surface rounded-lg px-2.5 py-1.5">
+            <div class="grid grid-cols-2 gap-1.5 mt-2.5 text-[10px] text-sec subcard-surface rounded-lg px-2.5 py-2">
               <div>Over 2.5: <strong class="text-main">${goles.over_2_5}%</strong></div>
               <div class="text-right">Ambos Anotan: <strong class="text-main">${goles.ambos_anotan_SI}%</strong></div>
+              <div>🚩 Córners O9.5: <strong class="text-acc">${corn.over_9_5 || 0}%</strong> (${corn.corners_proyectados_total || "-"})</div>
+              <div class="text-right">🟨 Tarjetas O3.5: <strong class="text-amb-dyn">${card.over_3_5 || 0}%</strong> (${card.tarjetas_proyectadas_total || "-"})</div>
             </div>
 
             <div class="mt-3 pick-box rounded-xl p-3.5">
@@ -1543,7 +1598,7 @@
       loader.classList.remove("hidden");
       loader.innerHTML = `
         <div class="inline-block w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mb-3"></div>
-        <p class="text-acc text-sm font-bold tracking-wide">Sincronizando estadios, clima, momios ≥1.52 y probabilidades Dixon-Coles...</p>
+        <p class="text-acc text-sm font-bold tracking-wide">Sincronizando estadios, clima, córners, tarjetas y momios ≥1.52...</p>
         <p class="text-xs text-mut mt-1">${intento > 1 ? `Motor cuantitativo calculando simulaciones Monte Carlo en segundo plano (ciclo ${intento})...` : "Conectando con motor cuantitativo..."}</p>
       `;
 
