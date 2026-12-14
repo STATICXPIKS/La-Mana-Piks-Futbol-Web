@@ -432,16 +432,28 @@
         <div id="auditoriaJornadasContainer" class="space-y-4"></div>
       </div>
 
-      <!-- ==================== PESTAÑA 4: NOTICIAS ==================== -->
-      <div id="tab-noticias" class="hidden">
+      <!-- ==================== PESTAÑA 4: NOTICIAS Y BAJAS CLAVE (2 COLUMNAS COMO NBA/NFL) ==================== -->
+      <div id="tab-noticias" class="hidden space-y-5">
         <div class="card-dark rounded-2xl p-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[#16241d]">
-            <div>
-              <h2 class="text-xs font-extrabold uppercase tracking-widest text-neon">NOTICIAS, BAJAS Y ALERTAS EXTRA-CANCHA · PREMIER LEAGUE (ESPAÑOL)</h2>
-              <p class="text-xs text-slate-400 mt-1">Reporte oficial de lesionados/suspendidos por club y titulares recientes en español (ESPN Deportes / AS / BBC / Sky)</p>
+          <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-neon">
+            NOTICIAS, BAJAS Y ALERTAS EXTRA-CANCHA · PREMIER LEAGUE (ESPAÑOL)
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">
+            Reporte oficial de lesionados/suspendidos con impacto estimado en xG y titulares recientes en español.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Columna Izquierda: Noticias en Español -->
+          <div id="noticiasListContainer" class="lg:col-span-8 space-y-3"></div>
+
+          <!-- Columna Derecha: Bajas, Amonestaciones y Expulsiones -->
+          <div class="lg:col-span-4 card-dark rounded-2xl p-4">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-neon pb-3 border-b border-[#16241d]">
+              BAJAS, LESIONES Y SANCIONES CLAVE
             </div>
+            <div id="bajasJornadaSidebar" class="space-y-2.5 mt-3 max-h-[680px] overflow-y-auto pr-1"></div>
           </div>
-          <div id="noticiasListContainer" class="divide-y divide-[#16241d] mt-2"></div>
         </div>
       </div>
 
@@ -820,8 +832,8 @@
           </div>
 
           <div class="bg-[#050907] border border-[#1a2921] rounded-2xl p-4 text-xs space-y-1.5">
-            <div>✅ <span class="text-slate-300">Bajas ${locMeta.nombre}:</span> <strong class="text-white">${bajasL}</strong></div>
-            <div>⚠️ <span class="text-slate-300">Bajas ${visMeta.nombre}:</span> <strong class="text-white">${bajasV}</strong></div>
+            <div>✅ <span class="text-slate-300">Bajas / Sanciones ${locMeta.nombre}:</span> <strong class="text-white">${bajasL}</strong></div>
+            <div>⚠️ <span class="text-slate-300">Bajas / Sanciones ${visMeta.nombre}:</span> <strong class="text-white">${bajasV}</strong></div>
             <div class="text-amber-300">
               ⏱️ <span class="text-slate-300">Descanso real y Copas/UEFA:</span> <strong>${locMeta.abbr} ${etiqFatL}</strong> • <strong>${visMeta.abbr} ${etiqFatV}</strong>
             </div>
@@ -1023,39 +1035,47 @@
     function obtenerMejorPickDeportivo(deportivo, locAbbr, visAbbr) {
       const probs = deportivo.simulacion_monte_carlo.probabilidades_1X2_pct;
       const goles = deportivo.simulacion_monte_carlo.mercados_goles_pct;
+      const elo = deportivo.fuerzas_y_elo_dinamico || {};
+      const xgH = Number(elo.xg_proyectado_local || 1.35);
+      const xgA = Number(elo.xg_proyectado_visitante || 1.15);
+      const xgTot = xgH + xgA;
 
       const p1 = probs.local_1;
       const p2 = probs.visita_2;
       const pX = probs.empate_X;
       const p1X = Number((p1 + pX).toFixed(1));
       const pX2 = Number((p2 + pX).toFixed(1));
-      const pO25 = goles.over_2_5;
-      const pU25 = goles.under_2_5;
-      const pBttsY = goles.ambos_anotan_SI;
-      const pBttsN = goles.ambos_anotan_NO;
 
-      if (p1 >= 49.5 && (p1 - p2) >= 12.0) {
-        return { label: `${locAbbr} gana (ML)`, prob: p1, desc: "VICTORIA DIRECTA · FAVORITO SÓLIDO" };
+      if (p1 >= 57.0 && (p1 - p2) >= 20.0) {
+        return { label: `${locAbbr} gana (ML)`, prob: p1, desc: "VICTORIA DIRECTA · FAVORITO DOMINANTE" };
       }
-      if (p2 >= 49.5 && (p2 - p1) >= 12.0) {
+      if (p2 >= 57.0 && (p2 - p1) >= 20.0) {
         return { label: `${visAbbr} gana (ML)`, prob: p2, desc: "VICTORIA DIRECTA · VISITA DOMINANTE" };
       }
 
-      const especiales = [
-        { label: `Over 2.5 Goles`, prob: pO25, desc: "ALTA PROYECCIÓN DE GOLES (xG COMBINADO)" },
-        { label: `Ambos Anotan · SÍ`, prob: pBttsY, desc: "ATAQUES ACTIVOS EN AMBAS ÁREAS" },
-        { label: `Under 2.5 Goles`, prob: pU25, desc: "PARTIDO CERRADO · BAJA PROYECCIÓN DE GOLES" },
-        { label: `Ambos Anotan · NO`, prob: pBttsN, desc: "PORTERÍA IMBATIDA PROYECTADA" }
-      ].sort((a, b) => b.prob - a.prob);
+      const candidatos = [];
+      if (goles.over_2_5 >= 58.5 && xgTot >= 2.70) {
+        candidatos.push({ label: `Over 2.5 Goles`, prob: goles.over_2_5, desc: "ALTA PROYECCIÓN DE GOLES (xG COMBINADO)" });
+      }
+      if (goles.under_2_5 >= 59.5 && xgTot <= 2.08) {
+        candidatos.push({ label: `Under 2.5 Goles`, prob: goles.under_2_5, desc: "PARTIDO CERRADO · BAJA PROYECCIÓN DE GOLES" });
+      }
+      if (goles.ambos_anotan_SI >= 58.5 && xgH >= 1.15 && xgA >= 1.15) {
+        candidatos.push({ label: `Ambos Anotan · SÍ`, prob: goles.ambos_anotan_SI, desc: "ATAQUES ACTIVOS EN AMBAS ÁREAS" });
+      }
+      if (goles.ambos_anotan_NO >= 60.0 && (xgH <= 0.85 || xgA <= 0.78)) {
+        candidatos.push({ label: `Ambos Anotan · NO`, prob: goles.ambos_anotan_NO, desc: "PORTERÍA IMBATIDA PROYECTADA" });
+      }
 
-      if (especiales[0].prob >= 53.5) {
-        return especiales[0];
+      if (candidatos.length > 0) {
+        candidatos.sort((a, b) => b.prob - a.prob);
+        return candidatos[0];
       }
 
       if (p1X >= pX2) {
-        return { label: `${locAbbr} o Empate (1X)`, prob: p1X, desc: "DUELO PAREJO · COBERTURA LOCAL" };
+        return { label: `${locAbbr} o Empate (1X)`, prob: p1X, desc: "COBERTURA ESTADÍSTICA · LOCAL O EMPATE" };
       }
-      return { label: `${visAbbr} o Empate (X2)`, prob: pX2, desc: "DUELO PAREJO · COBERTURA VISITA" };
+      return { label: `${visAbbr} o Empate (X2)`, prob: pX2, desc: "COBERTURA ESTADÍSTICA · VISITA O EMPATE" };
     }
 
     function renderizarPillsFechas() {
@@ -1233,7 +1253,6 @@
         return;
       }
 
-      // Inicializar estado desplegable: abiertas por defecto las 2 primeras jornadas
       jornadas.forEach((j, idx) => {
         if (typeof jornadasAbiertasState[j.jornada_num] === "undefined") {
           jornadasAbiertasState[j.jornada_num] = idx < 2;
@@ -1396,7 +1415,7 @@
         cambiarTab("partidos");
 
         const [dataLiga, dataAuditoria] = await Promise.all([
-          fetch(`${API_BASE}/api/premier/liga-info`).then(r => r.json()).catch(() => ({ tabla_posiciones: [], noticias_liga: [] })),
+          fetch(`${API_BASE}/api/premier/liga-info`).then(r => r.json()).catch(() => ({ tabla_posiciones: [], noticias_liga: [], bajas_jornada: [] })),
           fetch(`${API_BASE}/api/premier/auditoria`).then(r => r.json()).catch(() => ({ jornadas: [], partidos: [] }))
         ]);
 
@@ -1404,24 +1423,50 @@
         renderizarPillsFechas();
         renderizarAuditoria();
 
+        // Renderizar Noticias en Español (Columna Izquierda)
         const newsDiv = document.getElementById("noticiasListContainer");
         const allNews = dataLiga.noticias_liga || [];
         newsDiv.innerHTML = allNews.map(n => `
-          <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="text-neon text-xs">▼</span>
-                <span class="font-bold text-sm text-white">${n.titular}</span>
+          <div class="card-dark rounded-2xl p-4 transition">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="font-extrabold text-sm text-white leading-snug">${n.titular}</h3>
+                ${n.resumen ? `<p class="text-xs text-slate-400 mt-1.5 leading-relaxed">${n.resumen}</p>` : ""}
+                <div class="text-[11px] text-slate-500 mt-2">${n.fuente} · ${n.fecha}</div>
               </div>
-              <div class="text-xs text-slate-400 mt-1">${n.fuente} · ${n.fecha}</div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="px-3 py-1 rounded-lg text-[11px] font-bold border ${n.critica ? 'bg-rose-950/50 border-rose-500/40 text-rose-300' : 'bg-[#0b120e] border-[#1f3328] text-slate-300'}">
+              <span class="shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-bold border ${n.critica ? 'bg-rose-950/50 border-rose-500/40 text-rose-300' : 'bg-[#0b120e] border-[#1f3328] text-slate-300'}">
                 ${n.tipo}
               </span>
             </div>
           </div>
-        `).join("") || `<div class="text-xs text-slate-500 py-4">Sin noticias recientes disponibles.</div>`;
+        `).join("") || `<div class="card-dark rounded-2xl p-5 text-xs text-slate-400">Sin noticias recientes disponibles.</div>`;
+
+        // Renderizar Bajas, Lesiones, Amonestaciones y Expulsiones (Columna Derecha)
+        const bajasDiv = document.getElementById("bajasJornadaSidebar");
+        const bajasList = dataLiga.bajas_jornada || [];
+        bajasDiv.innerHTML = bajasList.map(b => {
+          const isSusp = (b.tipo || "").includes("SUSPENSIÓN");
+          return `
+            <div class="bg-[#070d0a] border ${isSusp ? 'border-amber-500/40' : 'border-[#1a2921]'} rounded-xl p-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-1.5 py-0.5 rounded bg-[#11241a] text-neon font-black text-[10px] tracking-wider">${b.abreviatura}</span>
+                  <span class="text-xs font-extrabold text-white">${b.jugador} ${b.posicion ? `(${b.posicion})` : ""}</span>
+                </div>
+                <div class="text-[11px] mt-1 font-semibold ${isSusp ? 'text-amber-300' : 'text-rose-400'}">
+                  ${b.estatus}
+                </div>
+              </div>
+              <div class="text-xs font-black ${isSusp ? 'text-amber-300' : 'text-rose-400'} shrink-0">
+                ${b.impacto_xg}
+              </div>
+            </div>
+          `;
+        }).join("") || `
+          <div class="bg-[#070d0a] border border-[#1a2921] rounded-xl p-4 text-xs text-slate-400">
+            Sin bajas o suspensiones oficiales reportadas por ESPN para los partidos programados en esta ventana.
+          </div>
+        `;
 
         const tbody = document.getElementById("tablaEquiposBody");
         const tabla = dataLiga.tabla_posiciones || [];
