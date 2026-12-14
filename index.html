@@ -140,7 +140,7 @@
           MODELOS CUANTITATIVOS <span class="text-emerald-500">IA</span>
         </h1>
         <p class="text-slate-500 text-sm sm:text-base mt-2">
-          Simulaciones Monte Carlo (25,000 iteraciones), Dixon-Coles, Elo Dinámico, fatiga empírica y auditoría oficial por jornada.
+          Simulaciones Monte Carlo (25,000 iteraciones), Dixon-Coles, Elo Dinámico, clima por estadio y auditoría inmutable.
         </p>
       </div>
 
@@ -154,7 +154,7 @@
               </span>
             </div>
             <h2 class="text-center text-xl font-black text-slate-900 mt-3">PREMIER-IA</h2>
-            <p class="text-center text-xs text-slate-400 mt-0.5">Dixon-Coles, xG, Elo y Fatiga UEFA</p>
+            <p class="text-center text-xs text-slate-400 mt-0.5">Dixon-Coles, xG, Clima y Momios ≥1.52</p>
 
             <div class="my-6 flex flex-col items-center justify-center">
               <div class="w-24 h-24 rounded-2xl bg-emerald-50 border border-emerald-500/30 flex items-center justify-center p-3">
@@ -284,7 +284,7 @@
     <div class="max-w-7xl mx-auto px-4 pt-6">
       <div id="leagueLoader" class="text-center py-20">
         <div class="inline-block w-10 h-10 border-4 border-[#00FF7F] border-t-transparent rounded-full animate-spin mb-3"></div>
-        <p class="text-neon text-sm font-semibold tracking-wide">Sincronizando fechas reales de la jornada y probabilidades Dixon-Coles...</p>
+        <p class="text-neon text-sm font-semibold tracking-wide">Sincronizando estadios, clima, momios ≥1.52 y probabilidades Dixon-Coles...</p>
       </div>
 
       <!-- ==================== PESTAÑA 1: PARTIDOS ==================== -->
@@ -293,7 +293,7 @@
 
         <div class="card-dark rounded-2xl p-5">
           <div class="text-xs font-extrabold uppercase tracking-widest text-neon mb-4">
-            RANKING DEL DÍA · MEJORES PICKS MULTI-MERCADO (1X2 · GOLES · BTTS · COBERTURA)
+            RANKING DEL DÍA · MEJORES PICKS CONGELADOS (CUOTA MÍNIMA @1.52 · SIN CAMBIOS PRE-JUEGO)
           </div>
           <div id="rankingDiaList" class="divide-y divide-[#16241d]"></div>
         </div>
@@ -365,7 +365,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-[11px] text-slate-400 mb-1">Cuota Local o Empate (1X)</label>
-                  <input id="odd_1X" type="text" placeholder="ej. 1.28" class="w-full bg-[#0b120e] border border-[#1f3328] focus:border-[#00FF7F] rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none" />
+                  <input id="odd_1X" type="text" placeholder="ej. 1.55" class="w-full bg-[#0b120e] border border-[#1f3328] focus:border-[#00FF7F] rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none" />
                 </div>
                 <div>
                   <label class="block text-[11px] text-slate-400 mb-1">Cuota Visita o Empate (X2)</label>
@@ -410,7 +410,7 @@
         <div class="card-dark rounded-2xl p-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-extrabold uppercase tracking-widest text-neon">
-              AUDITORÍA OFICIAL POR JORNADA · PICKS PRE-JUEGO INMUTABLES
+              AUDITORÍA OFICIAL POR JORNADA · PICKS CONGELADOS INMUTABLES (MOMIO ≥ @1.52)
             </div>
             <div class="flex items-center gap-2">
               <button type="button" onclick="alternarTodasJornadas(true)" class="px-2.5 py-1 rounded-lg bg-[#0d1f15] hover:bg-[#143021] text-[10px] font-extrabold uppercase text-neon border border-[#00FF7F]/40 transition">
@@ -425,14 +425,14 @@
             Sincronizando pronósticos registrados...
           </div>
           <p class="text-xs text-slate-400 mt-1">
-            Cada pick queda congelado antes del inicio del partido y nunca se modifica tras el resultado. Haz clic en el encabezado de cualquier jornada para desplegar u ocultar sus partidos y marcadores reales (<strong class="text-neon">✓</strong> / <strong class="text-rose-400">✗</strong>).
+            En cuanto el sistema detecta los juegos de la jornada y los simula, congela el pick y su momio inmediatamente (sin cambios posteriores). Haz clic en cada jornada para ver o cerrar sus resultados (<strong class="text-neon">✓</strong> / <strong class="text-rose-400">✗</strong>).
           </p>
         </div>
 
         <div id="auditoriaJornadasContainer" class="space-y-4"></div>
       </div>
 
-      <!-- ==================== PESTAÑA 4: NOTICIAS Y BAJAS CLAVE (2 COLUMNAS COMO NBA/NFL) ==================== -->
+      <!-- ==================== PESTAÑA 4: NOTICIAS Y BAJAS CLAVE (2 COLUMNAS) ==================== -->
       <div id="tab-noticias" class="hidden space-y-5">
         <div class="card-dark rounded-2xl p-5">
           <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-neon">
@@ -444,10 +444,8 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <!-- Columna Izquierda: Noticias en Español -->
           <div id="noticiasListContainer" class="lg:col-span-8 space-y-3"></div>
 
-          <!-- Columna Derecha: Bajas, Amonestaciones y Expulsiones -->
           <div class="lg:col-span-4 card-dark rounded-2xl p-4">
             <div class="text-xs font-extrabold uppercase tracking-wider text-neon pb-3 border-b border-[#16241d]">
               BAJAS, LESIONES Y SANCIONES CLAVE
@@ -717,6 +715,7 @@
       const prob2 = p1x2.visita_2;
       const prob1X = Number((prob1 + probX).toFixed(2));
       const probX2 = Number((prob2 + probX).toFixed(2));
+      const prob12 = Number((prob1 + prob2).toFixed(2));
 
       const listaMercados = [
         { id: "1", nombre: `${locMeta.nombre} gana (1)`, prob: prob1, cuotaUser: userOdds.odd_1 || 0 },
@@ -724,6 +723,7 @@
         { id: "2", nombre: `${visMeta.nombre} gana (2)`, prob: prob2, cuotaUser: userOdds.odd_2 || 0 },
         { id: "1X", nombre: `Doble Oportunidad ${locMeta.abbr} o Empate (1X)`, prob: prob1X, cuotaUser: userOdds.odd_1X || 0 },
         { id: "X2", nombre: `Doble Oportunidad ${visMeta.abbr} o Empate (X2)`, prob: probX2, cuotaUser: userOdds.odd_X2 || 0 },
+        { id: "12", nombre: `Doble Oportunidad ${locMeta.abbr} o ${visMeta.abbr} (12)`, prob: prob12, cuotaUser: 0 },
         { id: "O25", nombre: `Más de 2.5 Goles (Over 2.5)`, prob: pgol.over_2_5, cuotaUser: userOdds.odd_O25 || 0 },
         { id: "U25", nombre: `Menos de 2.5 Goles (Under 2.5)`, prob: pgol.under_2_5, cuotaUser: userOdds.odd_U25 || 0 },
         { id: "BTTS_Y", nombre: `Ambos Equipos Anotan · SÍ`, prob: pgol.ambos_anotan_SI, cuotaUser: userOdds.odd_BTTS_Y || 0 },
@@ -734,9 +734,9 @@
         m.cuotaJusta = m.prob > 0 ? (100.0 / m.prob).toFixed(2) : "-";
         if (m.cuotaUser > 1.0) {
           m.evPct = Number((((m.prob / 100.0) * m.cuotaUser - 1.0) * 100.0).toFixed(1));
-          if (m.evPct >= 4.0 && m.prob >= 62.0) {
+          if (m.evPct >= 4.0 && m.prob >= 55.0 && m.cuotaUser >= 1.52) {
             m.badge = { texto: `ELITE BET 💎 (+${m.evPct}% EV)`, clase: "bg-neon text-slate-950 font-black neon-glow-sm" };
-          } else if (m.evPct >= 2.0 && m.prob >= 50.0) {
+          } else if (m.evPct >= 2.0 && m.prob >= 50.0 && m.cuotaUser >= 1.52) {
             m.badge = { texto: `VALUE BET ✅ (+${m.evPct}% EV)`, clase: "bg-emerald-500 text-slate-950 font-black" };
           } else {
             m.badge = { texto: `NO BET / PASAR ⛔ (${m.evPct > 0 ? '+' + m.evPct : m.evPct}% EV)`, clase: "bg-[#111b15] text-slate-400 font-bold border border-[#1f3328]" };
@@ -747,14 +747,15 @@
         }
       });
 
-      const masSegura = [...listaMercados].sort((a, b) => b.prob - a.prob)[0];
-      const conCuotaValida = listaMercados.filter(m => m.evPct !== null && m.prob >= 50.0).sort((a, b) => b.evPct - a.evPct);
+      const elegibles152 = listaMercados.filter(m => parseFloat(m.cuotaJusta) >= 1.52).sort((a, b) => b.prob - a.prob);
+      const masSegura = elegibles152.length > 0 ? elegibles152[0] : [...listaMercados].sort((a, b) => b.prob - a.prob)[0];
+      const conCuotaValida = listaMercados.filter(m => m.evPct !== null && m.prob >= 50.0 && m.cuotaUser >= 1.52).sort((a, b) => b.evPct - a.evPct);
       const mejorValor = conCuotaValida.length > 0 ? conCuotaValida[0] : null;
 
       return { listaMercados, masSegura, mejorValor };
     }
 
-    function renderPanelResultadosEstiloPro(info, mercado, dep, userOdds = {}) {
+    function renderPanelResultadosEstiloPro(info, mercado, dep, userOdds = {}, pickCongelado = null) {
       const locMeta = getTeamMeta(info.local_modelo || info.local);
       const visMeta = getTeamMeta(info.visitante_modelo || info.visitante);
       const elo = dep.fuerzas_y_elo_dinamico;
@@ -764,20 +765,26 @@
       const mc = dep.simulacion_monte_carlo;
       const golesPct = mc.mercados_goles_pct || {};
       const desg = dep.desgaste_y_doble_competencia || {};
+      const climaObj = extra.estadio_y_clima || {};
 
       const evalData = evaluarTodosLosMercados(locMeta, visMeta, dep, userOdds);
+      const pickHighlight = pickCongelado || {
+        label: evalData.masSegura.nombre,
+        prob: evalData.masSegura.prob,
+        momio: evalData.masSegura.cuotaJusta
+      };
 
       const barrasHtml = evalData.listaMercados.map(m => {
         const barColor = m.prob >= 62 ? "bg-neon neon-glow-sm" : (m.prob >= 50 ? "bg-emerald-500" : "bg-emerald-800");
         const badgeRight = m.badge
           ? `<span class="px-2.5 py-1 rounded-full text-[10px] tracking-wider uppercase ${m.badge.clase}">${m.badge.texto}</span>`
-          : `<span class="px-2.5 py-1 rounded-lg bg-[#0b120e] border border-[#1a2921] text-[11px] font-mono text-slate-400">justa ${m.cuotaJusta}</span>`;
+          : `<span class="px-2.5 py-1 rounded-lg bg-[#0b120e] border border-[#1a2921] text-[11px] font-mono text-slate-400">cuota @${m.cuotaJusta}</span>`;
 
         return `
           <div class="py-2.5 border-b border-[#16241d] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div class="sm:w-5/12">
               <div class="text-xs font-extrabold text-white">${m.nombre}</div>
-              <div class="text-[10px] text-slate-400">Cuota justa: <strong class="text-slate-300">${m.cuotaJusta}</strong> ${m.cuotaUser > 1 ? `• Tu casino: <strong class="text-neon">@${m.cuotaUser.toFixed(2)}</strong>` : ""}</div>
+              <div class="text-[10px] text-slate-400">Momio est.: <strong class="text-slate-300">@${m.cuotaJusta}</strong> ${m.cuotaUser > 1 ? `• Tu casino: <strong class="text-neon">@${m.cuotaUser.toFixed(2)}</strong>` : ""}</div>
             </div>
             <div class="sm:w-4/12 flex items-center gap-3">
               <div class="flex-1 h-2 bg-[#121f18] rounded-full overflow-hidden">
@@ -806,6 +813,8 @@
       const bajasV = (extra.bajas_y_lesiones_reportadas?.visitante || []).join(", ") || "Sin bajas confirmadas de impacto";
       const etiqFatL = desg.local?.etiqueta || "7d (Premier League)";
       const etiqFatV = desg.visitante?.etiqueta || "7d (Premier League)";
+      const estadioStr = info.estadio || climaObj.estadio || "Estadio Oficial";
+      const climaStr = info.clima || climaObj.resumen_clima || "Clima templado";
 
       return `
         <div class="card-dark rounded-3xl p-6 space-y-6 text-slate-100">
@@ -832,6 +841,7 @@
           </div>
 
           <div class="bg-[#050907] border border-[#1a2921] rounded-2xl p-4 text-xs space-y-1.5">
+            <div class="text-sky-300">🏟️ <span class="text-slate-300">Sede y Clima al pitazo inicial:</span> <strong>${estadioStr}</strong> • 🌤️ <strong>${climaStr}</strong></div>
             <div>✅ <span class="text-slate-300">Bajas / Sanciones ${locMeta.nombre}:</span> <strong class="text-white">${bajasL}</strong></div>
             <div>⚠️ <span class="text-slate-300">Bajas / Sanciones ${visMeta.nombre}:</span> <strong class="text-white">${bajasV}</strong></div>
             <div class="text-amber-300">
@@ -853,12 +863,12 @@
             <div class="bg-[#091a12] border border-[#00FF7F]/60 rounded-2xl p-5 flex items-center justify-between neon-glow">
               <div>
                 <div class="text-[10px] font-extrabold uppercase tracking-widest text-neon">
-                  🛡️ APUESTA MÁS SEGURA (MAYOR PROBABILIDAD)
+                  🔒 PICK OFICIAL CONGELADO (MOMIO ≥ @1.52)
                 </div>
-                <div class="text-lg font-black text-white mt-1">${evalData.masSegura.nombre}</div>
-                <div class="text-xs text-slate-300 mt-0.5">Cuota mínima recomendada: @${evalData.masSegura.cuotaJusta}</div>
+                <div class="text-lg font-black text-white mt-1">${pickHighlight.label}</div>
+                <div class="text-xs text-slate-300 mt-0.5">Momio recomendado: <strong class="text-neon">@${pickHighlight.momio}</strong></div>
               </div>
-              <div class="text-2xl font-black text-neon">${evalData.masSegura.prob}%</div>
+              <div class="text-2xl font-black text-neon">${pickHighlight.prob}%</div>
             </div>
 
             <div class="bg-[#08150f] border border-emerald-500/40 rounded-2xl p-5 flex items-center justify-between">
@@ -876,7 +886,7 @@
                       <div class="text-[10px] font-extrabold uppercase tracking-widest text-neon">
                         💡 CONOCE EL VALOR (+EV) DE TU CASINO
                       </div>
-                      <div class="text-xs text-slate-300 mt-1">Ingresa las cuotas de tu casa de apuestas arriba para detectar automáticamente qué pick cumple ELITE BET o VALUE BET.</div>
+                      <div class="text-xs text-slate-300 mt-1">Ingresa las cuotas de tu casa de apuestas arriba para detectar automáticamente qué pick cumple ELITE BET o VALUE BET (≥@1.52).</div>
                     </div>`
               }
             </div>
@@ -909,15 +919,16 @@
       const mc = dep.simulacion_monte_carlo;
       const tact = dep.estilos_de_juego_y_neutralizacion;
       const desg = dep.desgaste_y_doble_competencia || {};
+      const clima = dep.factores_extra_cancha?.estadio_y_clima || {};
 
       const pasos = [
         `▸ Sincronizando temporadas 2025-26 + 2026-27 Premier League`,
-        `▸ Fuerzas Ataque/Defensa · ${locMeta.abbr} (${elo.fuerza_ataque_local}/${elo.fuerza_defensa_local}) · ${visMeta.abbr} (${elo.fuerza_ataque_visitante}/${elo.fuerza_defensa_visitante})`,
+        `▸ Sede: ${clima.estadio || "Estadio Oficial"} · Clima: ${clima.resumen_clima || "Templado"}`,
         `▸ Evaluando descanso real y Copas/UEFA · ${locMeta.abbr} ${desg.local?.etiqueta || "7d"} vs ${visMeta.abbr} ${desg.visitante?.etiqueta || "7d"}`,
         `▸ Elo Dinámico · ${elo.elo_local} vs ${elo.elo_visitante} (Dif: ${elo.diferencial_elo})`,
         `▸ Dixon-Coles + Poisson xG · Proy ${elo.xg_proyectado_local}–${elo.xg_proyectado_visitante} goles`,
         `▸ Ejecutando 25,000 simulaciones Monte Carlo → ${locMeta.abbr} ${mc.probabilidades_1X2_pct.local_1}% | X ${mc.probabilidades_1X2_pct.empate_X}% | ${visMeta.abbr} ${mc.probabilidades_1X2_pct.visita_2}%`,
-        `▸ ${tact?.lectura_choque_estilos?.slice(0, 75) || "Evaluando neutralización táctica"}...`
+        `▸ Aplicando filtro de cuota mínima @1.52 y congelando pick oficial...`
       ];
 
       bar.style.width = "10%";
@@ -978,10 +989,17 @@
         const data = await res.json();
         const locMeta = getTeamMeta(locKey);
         const visMeta = getTeamMeta(visKey);
-        const info = { local: locMeta.nombre, visitante: visMeta.nombre, local_modelo: locKey, visitante_modelo: visKey };
+        const info = {
+          local: locMeta.nombre,
+          visitante: visMeta.nombre,
+          local_modelo: locKey,
+          visitante_modelo: visKey,
+          estadio: data.estadio,
+          clima: data.clima
+        };
 
         mostrarAnimacionAnalisis(locMeta, visMeta, data.bloque_2_deportivo_y_extracancha, () => {
-          cont.innerHTML = renderPanelResultadosEstiloPro(info, data.bloque_1_mercado_cuotas, data.bloque_2_deportivo_y_extracancha, userOdds);
+          cont.innerHTML = renderPanelResultadosEstiloPro(info, data.bloque_1_mercado_cuotas, data.bloque_2_deportivo_y_extracancha, userOdds, data.pick_oficial_congelado);
           cont.scrollIntoView({ behavior: "smooth", block: "start" });
         });
       } catch (e) {
@@ -1032,50 +1050,34 @@
       return formatearEtiquetaDesdeClave(obtenerClaveFecha(isoStr));
     }
 
-    function obtenerMejorPickDeportivo(deportivo, locAbbr, visAbbr) {
-      const probs = deportivo.simulacion_monte_carlo.probabilidades_1X2_pct;
-      const goles = deportivo.simulacion_monte_carlo.mercados_goles_pct;
-      const elo = deportivo.fuerzas_y_elo_dinamico || {};
-      const xgH = Number(elo.xg_proyectado_local || 1.35);
-      const xgA = Number(elo.xg_proyectado_visitante || 1.15);
-      const xgTot = xgH + xgA;
+    function obtenerPickSincronizadoPartido(matchObj) {
+      const info = matchObj.partido_info || {};
+      const evId = String(info.event_id || "");
+      // 1. Buscar primero en auditoriaCache (fuente única congelada)
+      const regAud = (auditoriaCache.partidos || []).find(r => String(r.event_id) === evId);
+      if (regAud) {
+        return {
+          label: regAud.pick_label,
+          prob: regAud.prob_pick,
+          momio: regAud.momio_pick || roundMomio(regAud.prob_pick),
+          desc: "PICK OFICIAL CONGELADO · CUOTA ≥ @1.52"
+        };
+      }
+      // 2. Respaldo del objeto de jornada
+      if (matchObj.pick_oficial_congelado) {
+        return {
+          label: matchObj.pick_oficial_congelado.label,
+          prob: matchObj.pick_oficial_congelado.prob,
+          momio: matchObj.pick_oficial_congelado.momio || roundMomio(matchObj.pick_oficial_congelado.prob),
+          desc: "PICK OFICIAL CONGELADO · CUOTA ≥ @1.52"
+        };
+      }
+      return { label: "Analizando", prob: 55.0, momio: 1.72, desc: "PICK OFICIAL" };
+    }
 
-      const p1 = probs.local_1;
-      const p2 = probs.visita_2;
-      const pX = probs.empate_X;
-      const p1X = Number((p1 + pX).toFixed(1));
-      const pX2 = Number((p2 + pX).toFixed(1));
-
-      if (p1 >= 57.0 && (p1 - p2) >= 20.0) {
-        return { label: `${locAbbr} gana (ML)`, prob: p1, desc: "VICTORIA DIRECTA · FAVORITO DOMINANTE" };
-      }
-      if (p2 >= 57.0 && (p2 - p1) >= 20.0) {
-        return { label: `${visAbbr} gana (ML)`, prob: p2, desc: "VICTORIA DIRECTA · VISITA DOMINANTE" };
-      }
-
-      const candidatos = [];
-      if (goles.over_2_5 >= 58.5 && xgTot >= 2.70) {
-        candidatos.push({ label: `Over 2.5 Goles`, prob: goles.over_2_5, desc: "ALTA PROYECCIÓN DE GOLES (xG COMBINADO)" });
-      }
-      if (goles.under_2_5 >= 59.5 && xgTot <= 2.08) {
-        candidatos.push({ label: `Under 2.5 Goles`, prob: goles.under_2_5, desc: "PARTIDO CERRADO · BAJA PROYECCIÓN DE GOLES" });
-      }
-      if (goles.ambos_anotan_SI >= 58.5 && xgH >= 1.15 && xgA >= 1.15) {
-        candidatos.push({ label: `Ambos Anotan · SÍ`, prob: goles.ambos_anotan_SI, desc: "ATAQUES ACTIVOS EN AMBAS ÁREAS" });
-      }
-      if (goles.ambos_anotan_NO >= 60.0 && (xgH <= 0.85 || xgA <= 0.78)) {
-        candidatos.push({ label: `Ambos Anotan · NO`, prob: goles.ambos_anotan_NO, desc: "PORTERÍA IMBATIDA PROYECTADA" });
-      }
-
-      if (candidatos.length > 0) {
-        candidatos.sort((a, b) => b.prob - a.prob);
-        return candidatos[0];
-      }
-
-      if (p1X >= pX2) {
-        return { label: `${locAbbr} o Empate (1X)`, prob: p1X, desc: "COBERTURA ESTADÍSTICA · LOCAL O EMPATE" };
-      }
-      return { label: `${visAbbr} o Empate (X2)`, prob: pX2, desc: "COBERTURA ESTADÍSTICA · VISITA O EMPATE" };
+    function roundMomio(prob) {
+      if (!prob || prob <= 0) return "1.75";
+      return Math.max(1.52, (100.0 / Number(prob)) * 0.955).toFixed(2);
     }
 
     function renderizarPillsFechas() {
@@ -1123,16 +1125,16 @@
         const globalIdx = item.globalIdx;
         const loc = getTeamMeta(m.partido_info.local_modelo || m.partido_info.local);
         const vis = getTeamMeta(m.partido_info.visitante_modelo || m.partido_info.visitante);
-        const pick = obtenerMejorPickDeportivo(m.bloque_2_deportivo_y_extracancha, loc.abbr, vis.abbr);
+        const pick = obtenerPickSincronizadoPartido(m);
         return `
           <div onclick="abrirModalDetalle(${globalIdx})" class="py-3 flex items-center justify-between cursor-pointer hover:bg-[#101c15] px-2 rounded-lg transition">
             <div>
               <div class="text-sm font-extrabold text-white">${loc.abbr} vs ${vis.abbr} <span class="text-[10px] text-neon ml-1">${m.partido_info.jornada_num ? 'J' + m.partido_info.jornada_num : ''}</span></div>
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${pick.desc}</div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">🏟️ ${m.partido_info.estadio || "Estadio"} · ${m.partido_info.clima || ""}</div>
             </div>
             <div class="text-right">
-              <div class="text-sm font-extrabold text-white">${pick.label}</div>
-              <div class="text-xs font-black text-neon">${pick.prob}%</div>
+              <div class="text-sm font-extrabold text-white">${pick.label} <span class="text-neon font-black ml-1">@${pick.momio}</span></div>
+              <div class="text-xs font-black text-emerald-400">${pick.prob}% prob</div>
             </div>
           </div>
         `;
@@ -1150,7 +1152,7 @@
       const desg = dep.desgaste_y_doble_competencia || {};
       const loc = getTeamMeta(info.local_modelo || info.local);
       const vis = getTeamMeta(info.visitante_modelo || info.visitante);
-      const bestPick = obtenerMejorPickDeportivo(dep, loc.abbr, vis.abbr);
+      const bestPick = obtenerPickSincronizadoPartido(matchObj);
 
       const fRaw = info.fecha_utc || info.fecha;
       const hora = fRaw
@@ -1186,19 +1188,26 @@
               </div>
             </div>
 
-            <div class="flex items-center justify-between text-xs text-slate-400 mt-4">
+            <div class="text-[11px] text-sky-300 mt-3 truncate" title="${info.estadio || ''} · ${info.clima || ''}">
+              🏟️ <strong>${info.estadio || "Estadio Premier"}</strong> · 🌤️ ${info.clima || "Templado"}
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 mt-2">
               <span>${hora} CDMX · Desc: <strong class="text-slate-200">${dLoc}d vs ${dVis}d</strong></span>
               <span>Proy xG <strong class="text-slate-200">${elo.xg_proyectado_local}–${elo.xg_proyectado_visitante}</strong></span>
             </div>
 
-            <div class="grid grid-cols-2 gap-2 mt-2.5 text-[10px] text-slate-400 bg-[#050907] border border-[#16241d] rounded-lg px-2.5 py-1.5">
+            <div class="grid grid-cols-2 gap-2 mt-2 text-[10px] text-slate-400 bg-[#050907] border border-[#16241d] rounded-lg px-2.5 py-1.5">
               <div>Over 2.5: <strong class="text-slate-200">${goles.over_2_5}%</strong></div>
               <div class="text-right">Ambos Anotan: <strong class="text-slate-200">${goles.ambos_anotan_SI}%</strong></div>
             </div>
 
             <div class="mt-3 bg-[#091a12] border border-[#00FF7F]/40 rounded-xl p-3.5">
-              <div class="text-[10px] font-extrabold uppercase tracking-wider text-neon">PICK PRINCIPAL</div>
-              <div class="flex items-center justify-between mt-1">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-neon">🔒 PICK CONGELADO</span>
+                <span class="text-[11px] font-black text-neon">Momio @${bestPick.momio}</span>
+              </div>
+              <div class="flex items-center justify-between mt-1 gap-2">
                 <span class="text-sm font-extrabold text-white">${bestPick.label}</span>
                 <span class="text-base font-black text-neon">${bestPick.prob}%</span>
               </div>
@@ -1278,6 +1287,7 @@
                 const vis = getTeamMeta(p.visitante);
                 const fechaEtiqueta = formatearEtiquetaFecha(p.fecha_utc);
                 const esFinal = p.estado === "FINALIZADO";
+                const momioShow = p.momio_pick || roundMomio(p.prob_pick);
 
                 let estadoRightHtml = `<span class="text-xs font-extrabold text-amber-300">⏳ PENDIENTE</span>`;
                 if (esFinal) {
@@ -1309,7 +1319,9 @@
                         </div>
                       </div>
 
-                      <div class="flex items-center justify-between text-xs text-slate-400 mt-4">
+                      ${p.estadio ? `<div class="text-[10px] text-sky-300 mt-2.5 truncate">🏟️ ${p.estadio} ${p.clima ? `· 🌤️ ${p.clima}` : ""}</div>` : ""}
+
+                      <div class="flex items-center justify-between text-xs text-slate-400 mt-2">
                         <span>${fechaEtiqueta}</span>
                         <span>Proy xG ${p.xg_local}–${p.xg_visita}</span>
                       </div>
@@ -1317,7 +1329,7 @@
                       <div class="mt-3 bg-[#091a12] border border-[#00FF7F]/35 rounded-xl p-3.5">
                         <div class="flex items-center justify-between">
                           <span class="text-[10px] font-extrabold uppercase tracking-wider text-neon">PICK CONGELADO (${p.prob_pick}%)</span>
-                          <span class="text-[10px] text-slate-400">${esFinal ? "FINAL" : "PRE-JUEGO"}</span>
+                          <span class="text-[11px] font-black text-neon">Momio @${momioShow}</span>
                         </div>
                         <div class="flex items-center justify-between mt-1.5 gap-2">
                           <span class="text-sm font-extrabold text-white">${p.pick_label}</span>
@@ -1359,6 +1371,7 @@
       const loc = getTeamMeta(m.partido_info.local_modelo || m.partido_info.local);
       const vis = getTeamMeta(m.partido_info.visitante_modelo || m.partido_info.visitante);
       const cuotasMkt = m.bloque_1_mercado_cuotas?.cuotas_decimales || {};
+      const pickSync = obtenerPickSincronizadoPartido(m);
 
       mostrarAnimacionAnalisis(loc, vis, m.bloque_2_deportivo_y_extracancha, () => {
         document.getElementById("modalTitulo").textContent = `${m.partido_info.local} vs ${m.partido_info.visitante}`;
@@ -1366,7 +1379,8 @@
           m.partido_info,
           m.bloque_1_mercado_cuotas,
           m.bloque_2_deportivo_y_extracancha,
-          { odd_1: cuotasMkt.local_1 || 0, odd_X: cuotasMkt.empate_X || 0, odd_2: cuotasMkt.visita_2 || 0 }
+          { odd_1: cuotasMkt.local_1 || 0, odd_X: cuotasMkt.empate_X || 0, odd_2: cuotasMkt.visita_2 || 0 },
+          pickSync
         );
         document.getElementById("modalDetalle").classList.remove("hidden");
       });
@@ -1382,7 +1396,7 @@
       loader.classList.remove("hidden");
       loader.innerHTML = `
         <div class="inline-block w-10 h-10 border-4 border-[#00FF7F] border-t-transparent rounded-full animate-spin mb-3"></div>
-        <p class="text-neon text-sm font-semibold tracking-wide">Sincronizando fechas reales de la jornada y probabilidades Dixon-Coles...</p>
+        <p class="text-neon text-sm font-semibold tracking-wide">Sincronizando estadios, clima, momios ≥1.52 y probabilidades Dixon-Coles...</p>
         <p class="text-xs text-slate-400 mt-1">${intento > 1 ? `Motor cuantitativo calculando simulaciones Monte Carlo en segundo plano (ciclo ${intento})...` : "Conectando con motor cuantitativo..."}</p>
       `;
 
@@ -1397,6 +1411,13 @@
         }
 
         jornadaCache = dataJornada.partidos;
+
+        const [dataLiga, dataAuditoria] = await Promise.all([
+          fetch(`${API_BASE}/api/premier/liga-info`).then(r => r.json()).catch(() => ({ tabla_posiciones: [], noticias_liga: [], bajas_jornada: [] })),
+          fetch(`${API_BASE}/api/premier/auditoria`).then(r => r.json()).catch(() => ({ jornadas: [], partidos: [] }))
+        ]);
+
+        auditoriaCache = dataAuditoria || { jornadas: [], partidos: [] };
 
         partidosPorFecha = {};
         jornadaCache.forEach((m, idx) => {
@@ -1414,16 +1435,9 @@
         loader.classList.add("hidden");
         cambiarTab("partidos");
 
-        const [dataLiga, dataAuditoria] = await Promise.all([
-          fetch(`${API_BASE}/api/premier/liga-info`).then(r => r.json()).catch(() => ({ tabla_posiciones: [], noticias_liga: [], bajas_jornada: [] })),
-          fetch(`${API_BASE}/api/premier/auditoria`).then(r => r.json()).catch(() => ({ jornadas: [], partidos: [] }))
-        ]);
-
-        auditoriaCache = dataAuditoria || { jornadas: [], partidos: [] };
         renderizarPillsFechas();
         renderizarAuditoria();
 
-        // Renderizar Noticias en Español (Columna Izquierda)
         const newsDiv = document.getElementById("noticiasListContainer");
         const allNews = dataLiga.noticias_liga || [];
         newsDiv.innerHTML = allNews.map(n => `
@@ -1441,7 +1455,6 @@
           </div>
         `).join("") || `<div class="card-dark rounded-2xl p-5 text-xs text-slate-400">Sin noticias recientes disponibles.</div>`;
 
-        // Renderizar Bajas, Lesiones, Amonestaciones y Expulsiones (Columna Derecha)
         const bajasDiv = document.getElementById("bajasJornadaSidebar");
         const bajasList = dataLiga.bajas_jornada || [];
         bajasDiv.innerHTML = bajasList.map(b => {
