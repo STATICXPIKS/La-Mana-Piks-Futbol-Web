@@ -534,7 +534,7 @@
             Sincronizando pronósticos registrados...
           </div>
           <p class="text-xs text-sec mt-1">
-            En cuanto el sistema detecta los juegos de la jornada y los simula, fija el pick elegido y su momio inmediatamente (sin cambios posteriores). Haz clic en cada jornada para ver o cerrar sus resultados (<strong class="text-acc">✓</strong> / <strong class="text-ros-dyn">✗</strong>).
+            Los picks se sellan automáticamente a las <strong>8:00 PM CDMX</strong> del día anterior a cada partido con toda la información cerrada. Haz clic en cada jornada para ver o cerrar sus resultados (<strong class="text-acc">✓</strong> / <strong class="text-ros-dyn">✗</strong>).
           </p>
         </div>
 
@@ -847,6 +847,30 @@
       alert("Cuotas en vivo cargadas desde ESPN Odds.");
     }
 
+    function renderUltimos5CompactHtml(lista) {
+      if (!Array.isArray(lista) || lista.length === 0) {
+        return `<span class="text-[9px] text-mut">Sin historial</span>`;
+      }
+      return lista.map(item => {
+        const rivMeta = getTeamMeta(item.rival);
+        let pillClass = "border-amber-400/70 bg-amber-500/15 text-amb-dyn";
+        if (item.resultado === "G") {
+          pillClass = "border-emerald-500/70 bg-emerald-500/15 text-acc";
+        } else if (item.resultado === "P") {
+          pillClass = "border-rose-400/70 bg-rose-500/15 text-ros-dyn";
+        }
+        const sedeTxt = item.sede === "H" ? "Local" : "Visita";
+        return `
+          <div class="flex flex-col items-center gap-1" title="vs ${rivMeta.nombre} (${sedeTxt}): ${item.marcador}">
+            <img src="${rivMeta.logo}" alt="${rivMeta.abbr}" class="w-4 h-4 object-contain" />
+            <span class="px-1.5 py-0.2 rounded-full border text-[9px] font-black leading-tight tracking-tight ${pillClass}">
+              ${item.marcador}
+            </span>
+          </div>
+        `;
+      }).join("");
+    }
+
     function evaluarTodosLosMercados(locMeta, visMeta, dep, userOdds, liveMktOdds = {}) {
       const mc = dep.simulacion_monte_carlo;
       const p1x2 = mc.probabilidades_1X2_pct;
@@ -984,13 +1008,13 @@
             </div>
             <div class="flex items-center gap-3 subcard-surface px-3.5 py-2 rounded-2xl">
               <div class="flex items-center gap-2">
-                <img src="${locMeta.logo}" class="w-8 h-8 object-contain" />
+                <img src="${locMeta.logo}" class="w-9 h-9 object-contain" />
                 <span class="font-black text-main text-sm">${locMeta.abbr}</span>
               </div>
               <span class="text-xs font-black text-acc">VS</span>
               <div class="flex items-center gap-2">
                 <span class="font-black text-main text-sm">${visMeta.abbr}</span>
-                <img src="${visMeta.logo}" class="w-8 h-8 object-contain" />
+                <img src="${visMeta.logo}" class="w-9 h-9 object-contain" />
               </div>
             </div>
           </div>
@@ -1248,7 +1272,7 @@
           label: regAud.pick_label,
           prob: regAud.prob_pick,
           momio: regAud.momio_pick || roundMomio(regAud.prob_pick),
-          desc: "PICK ELEGIDO · CUOTA ≥ @1.52"
+          congelado: true
         };
       }
       if (matchObj.pick_oficial_congelado) {
@@ -1256,10 +1280,10 @@
           label: matchObj.pick_oficial_congelado.label,
           prob: matchObj.pick_oficial_congelado.prob,
           momio: matchObj.pick_oficial_congelado.momio || roundMomio(matchObj.pick_oficial_congelado.prob),
-          desc: "PICK ELEGIDO · CUOTA ≥ @1.52"
+          congelado: !!matchObj.pick_oficial_congelado.congelado
         };
       }
-      return { label: "Analizando", prob: 55.0, momio: 1.72, desc: "PICK ELEGIDO" };
+      return { label: "Analizando", prob: 55.0, momio: 1.72, congelado: false };
     }
 
     function roundMomio(prob) {
@@ -1317,8 +1341,8 @@
           <div onclick="abrirModalDetalle(${globalIdx})" class="py-3 flex items-center justify-between cursor-pointer hover:opacity-85 px-2.5 rounded-xl transition">
             <div class="flex items-center gap-3">
               <div class="flex items-center -space-x-1.5">
-                <img src="${loc.logo}" class="w-6 h-6 object-contain bg-white rounded-full border border-slate-200 p-0.5" />
-                <img src="${vis.logo}" class="w-6 h-6 object-contain bg-white rounded-full border border-slate-200 p-0.5" />
+                <img src="${loc.logo}" class="w-7 h-7 object-contain bg-white rounded-full border border-slate-200 p-0.5" />
+                <img src="${vis.logo}" class="w-7 h-7 object-contain bg-white rounded-full border border-slate-200 p-0.5" />
               </div>
               <div>
                 <div class="text-sm font-extrabold text-main">${loc.abbr} vs ${vis.abbr} <span class="text-[10px] text-acc font-black ml-1">${m.partido_info.jornada_num ? 'J' + m.partido_info.jornada_num : ''}</span></div>
@@ -1350,6 +1374,9 @@
       const vis = getTeamMeta(info.visitante_modelo || info.visitante);
       const bestPick = obtenerPickSincronizadoPartido(matchObj);
 
+      const ult5LocalHtml = renderUltimos5CompactHtml(dep.ultimos_5_local || []);
+      const ult5VisitaHtml = renderUltimos5CompactHtml(dep.ultimos_5_visitante || []);
+
       const fRaw = info.fecha_utc || info.fecha;
       const hora = fRaw
         ? parseFechaSegura(fRaw).toLocaleTimeString("es-MX", { timeZone: "America/Mexico_City", hour: "2-digit", minute: "2-digit" })
@@ -1361,13 +1388,14 @@
       return `
         <div class="card-elevated rounded-2xl p-5 flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2.5">
-                <div class="w-11 h-11 rounded-xl subcard-surface flex items-center justify-center p-1.5">
-                  <img src="${loc.logo}" alt="${loc.abbr}" class="w-8 h-8 object-contain" />
+            <!-- Cabecera con escudos grandes de los clubes que juegan -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-14 h-14 rounded-2xl subcard-surface flex items-center justify-center p-1.5 shadow-sm">
+                  <img src="${loc.logo}" alt="${loc.abbr}" class="w-11 h-11 object-contain" />
                 </div>
                 <div>
-                  <div class="text-lg font-black text-main leading-none">${loc.abbr}</div>
+                  <div class="text-xl font-black text-main leading-none">${loc.abbr}</div>
                   <div class="text-[10px] font-bold text-mut uppercase mt-1">LOCAL · ${probs.local_1}%</div>
                 </div>
               </div>
@@ -1377,22 +1405,38 @@
                 <span class="text-[10px] font-black text-mut">VS</span>
               </div>
 
-              <div class="flex items-center gap-2.5 text-right">
+              <div class="flex items-center gap-3 text-right">
                 <div>
-                  <div class="text-lg font-black text-main leading-none">${vis.abbr}</div>
+                  <div class="text-xl font-black text-main leading-none">${vis.abbr}</div>
                   <div class="text-[10px] font-bold text-mut uppercase mt-1">VISITA · ${probs.visita_2}%</div>
                 </div>
-                <div class="w-11 h-11 rounded-xl subcard-surface flex items-center justify-center p-1.5">
-                  <img src="${vis.logo}" alt="${vis.abbr}" class="w-8 h-8 object-contain" />
+                <div class="w-14 h-14 rounded-2xl subcard-surface flex items-center justify-center p-1.5 shadow-sm">
+                  <img src="${vis.logo}" alt="${vis.abbr}" class="w-11 h-11 object-contain" />
                 </div>
               </div>
             </div>
 
-            <div class="text-[11px] text-sky-dyn mt-3.5 truncate" title="${info.estadio || ''} · ${info.clima || ''}">
+            <!-- Últimos 5 partidos de cada club (escudos pequeños + marcador verde/ámbar/rojo) -->
+            <div class="mt-3 pt-2.5 pb-2 border-y border-slate-500/15">
+              <div class="flex items-center justify-between text-[9px] font-extrabold uppercase tracking-wider text-mut mb-1.5">
+                <span>Últimos 5 · ${loc.abbr}</span>
+                <span>Últimos 5 · ${vis.abbr}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 items-center">
+                <div class="flex items-center justify-between pr-2 border-r border-slate-500/20">
+                  ${ult5LocalHtml}
+                </div>
+                <div class="flex items-center justify-between pl-2">
+                  ${ult5VisitaHtml}
+                </div>
+              </div>
+            </div>
+
+            <div class="text-[11px] text-sky-dyn mt-2.5 truncate" title="${info.estadio || ''} · ${info.clima || ''}">
               🏟️ <strong>${info.estadio || "Estadio Premier"}</strong> · 🌤️ ${info.clima || "Templado"}
             </div>
 
-            <div class="flex items-center justify-between text-xs text-mut mt-2">
+            <div class="flex items-center justify-between text-xs text-mut mt-1.5">
               <span>${hora} CDMX · Desc: <strong class="text-main">${dLoc}d vs ${dVis}d</strong></span>
               <span>Proy xG <strong class="text-main">${elo.xg_proyectado_local}–${elo.xg_proyectado_visitante}</strong></span>
             </div>
@@ -1503,8 +1547,8 @@
                     <div>
                       <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2.5">
-                          <div class="w-10 h-10 rounded-xl subcard-surface flex items-center justify-center p-1">
-                            <img src="${loc.logo}" class="w-7 h-7 object-contain" />
+                          <div class="w-12 h-12 rounded-xl subcard-surface flex items-center justify-center p-1">
+                            <img src="${loc.logo}" class="w-9 h-9 object-contain" />
                           </div>
                           <div>
                             <div class="text-lg font-black text-main leading-none">${loc.abbr}</div>
@@ -1519,8 +1563,8 @@
                             <div class="text-lg font-black text-main leading-none">${vis.abbr}</div>
                             <div class="text-[10px] font-bold text-mut uppercase mt-1">VISITA</div>
                           </div>
-                          <div class="w-10 h-10 rounded-xl subcard-surface flex items-center justify-center p-1">
-                            <img src="${vis.logo}" class="w-7 h-7 object-contain" />
+                          <div class="w-12 h-12 rounded-xl subcard-surface flex items-center justify-center p-1">
+                            <img src="${vis.logo}" class="w-9 h-9 object-contain" />
                           </div>
                         </div>
                       </div>
@@ -1578,7 +1622,6 @@
       const vis = getTeamMeta(m.partido_info.visitante_modelo || m.partido_info.visitante);
       const pickSync = obtenerPickSincronizadoPartido(m);
 
-      // No inyectar cuotas como "Tu casino" al abrir desde PARTIDOS
       mostrarAnimacionAnalisis(loc, vis, m.bloque_2_deportivo_y_extracancha, () => {
         document.getElementById("modalTitulo").textContent = `${m.partido_info.local} vs ${m.partido_info.visitante}`;
         document.getElementById("modalContenido").innerHTML = renderPanelResultadosEstiloPro(
