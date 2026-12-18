@@ -88,6 +88,41 @@
       border: 1px solid var(--accent-soft-border);
     }
 
+    /* Badges de estado: Línea Abierta vs Pick Sellado */
+    .badge-estado-pick {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      margin-top: 8px;
+      width: fit-content;
+      text-transform: uppercase;
+    }
+    .badge-linea-abierta {
+      background-color: #fffbeb;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+    }
+    body.theme-night .badge-linea-abierta {
+      background-color: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      border: 1px solid rgba(252, 211, 77, 0.35);
+    }
+    .badge-pick-sellado {
+      background-color: #ecfdf5;
+      color: #047857;
+      border: 1px solid #6ee7b7;
+    }
+    body.theme-night .badge-pick-sellado {
+      background-color: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+    }
+
     .text-main { color: var(--text-primary); }
     .text-sec { color: var(--text-secondary); }
     .text-mut { color: var(--text-muted); }
@@ -641,6 +676,16 @@
   <script>
     const API_BASE = "https://la-mana-piks-futbol.onrender.com";
 
+    // ================= HELPER BADGE ESTADO: LÍNEA ABIERTA vs SELLADO =================
+    function renderBadgeEstadoPick(pick) {
+      if (pick && (pick.sellado || pick.congelado)) {
+        const horaStr = pick.sellado_en || "08:00 PM CDMX";
+        const hashStr = pick.hash_id ? ` · #${pick.hash_id}` : "";
+        return `<div class="badge-estado-pick badge-pick-sellado">🔒 SELLADO · ${horaStr}${hashStr}</div>`;
+      }
+      return `<div class="badge-estado-pick badge-linea-abierta">🔓 LÍNEA ABIERTA</div>`;
+    }
+
     // ================= SELECTOR DE TEMA DÍA / NOCHE =================
     function aplicarTema(modo) {
       const body = document.getElementById("appBody");
@@ -946,7 +991,9 @@
       const pickHighlight = pickElegido || {
         label: evalData.masSegura.nombre,
         prob: evalData.masSegura.prob,
-        momio: evalData.masSegura.cuotaJusta
+        momio: evalData.masSegura.cuotaJusta,
+        sellado: false,
+        congelado: false
       };
 
       const barrasHtml = evalData.listaMercados.map(m => {
@@ -1078,6 +1125,7 @@
                 </div>
                 <div class="text-lg font-black text-main mt-1">${pickHighlight.label}</div>
                 <div class="text-xs text-sec mt-0.5">Momio recomendado: <strong class="text-acc">@${pickHighlight.momio}</strong></div>
+                ${renderBadgeEstadoPick(pickHighlight)}
               </div>
               <div class="text-2xl font-black text-acc">${pickHighlight.prob}%</div>
             </div>
@@ -1272,18 +1320,25 @@
           label: regAud.pick_label,
           prob: regAud.prob_pick,
           momio: regAud.momio_pick || roundMomio(regAud.prob_pick),
-          congelado: true
+          congelado: true,
+          sellado: true,
+          sellado_en: regAud.sellado_en || "08:00 PM CDMX",
+          hash_id: regAud.hash_id || evId.slice(-6).toUpperCase()
         };
       }
       if (matchObj.pick_oficial_congelado) {
+        const po = matchObj.pick_oficial_congelado;
         return {
-          label: matchObj.pick_oficial_congelado.label,
-          prob: matchObj.pick_oficial_congelado.prob,
-          momio: matchObj.pick_oficial_congelado.momio || roundMomio(matchObj.pick_oficial_congelado.prob),
-          congelado: !!matchObj.pick_oficial_congelado.congelado
+          label: po.label,
+          prob: po.prob,
+          momio: po.momio || roundMomio(po.prob),
+          congelado: !!po.congelado,
+          sellado: !!(po.sellado || po.congelado),
+          sellado_en: po.sellado_en || null,
+          hash_id: po.hash_id || null
         };
       }
-      return { label: "Analizando", prob: 55.0, momio: 1.72, congelado: false };
+      return { label: "Analizando", prob: 55.0, momio: 1.72, congelado: false, sellado: false, sellado_en: null, hash_id: null };
     }
 
     function roundMomio(prob) {
@@ -1457,6 +1512,7 @@
                 <span class="text-sm font-extrabold text-main">${bestPick.label}</span>
                 <span class="text-base font-black text-acc">${bestPick.prob}%</span>
               </div>
+              ${renderBadgeEstadoPick(bestPick)}
             </div>
           </div>
 
@@ -1534,6 +1590,11 @@
                 const fechaEtiqueta = formatearEtiquetaFecha(p.fecha_utc);
                 const esFinal = p.estado === "FINALIZADO";
                 const momioShow = p.momio_pick || roundMomio(p.prob_pick);
+                const selladoInfo = {
+                  sellado: true,
+                  sellado_en: p.sellado_en || "08:00 PM CDMX",
+                  hash_id: p.hash_id || String(p.event_id || "").slice(-6).toUpperCase()
+                };
 
                 let estadoRightHtml = `<span class="text-xs font-extrabold text-amb-dyn">⏳ PENDIENTE</span>`;
                 if (esFinal) {
@@ -1585,6 +1646,7 @@
                           <span class="text-sm font-extrabold text-main">${p.pick_label}</span>
                           ${estadoRightHtml}
                         </div>
+                        ${renderBadgeEstadoPick(selladoInfo)}
                       </div>
                     </div>
                   </div>
